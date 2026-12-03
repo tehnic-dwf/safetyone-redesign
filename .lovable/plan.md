@@ -26,7 +26,7 @@ Adresa: /incaltaminte/p/bocanci-steelite-taskforce-s3-hro-fw65.html
 
 ## Ecranele și ce conține fiecare
 
-Header comun (produs, panou, coș): logo, comutator „fără TVA / cu TVA” de 44 px, coș cu număr de produse. Alegerea TVA se păstrează pe toate ecranele. Checkout: header redus – logo, „Înapoi la coș”, telefonul 0800 800 047.
+Header comun (produs, panou, coș): logo, comutator „fără TVA / cu TVA” de 44 px, coș cu număr de produse. Alegerea TVA se păstrează pe toate ecranele. Checkout: header redus – logo, „Înapoi la coș”, telefonul 0800 800 047; aici comutatorul TVA stă lângă sumar, iar alegerea făcută anterior se păstrează.
 
 1. Pagina de produs
    - Galerie cu cele 2 poze, cod + nume, preț pe bucată (după comutator) și „plus transport” care se deschide lângă preț (easybox de la 17 lei, curier de la 22 lei, gratuit peste 2.000 lei + TVA).
@@ -45,10 +45,10 @@ Header comun (produs, panou, coș): logo, comutator „fără TVA / cu TVA” de
    - „Completează comanda”: cele 4 accesorii, ordonate după cât de aproape aduc coșul de prag.
    - Sumar „Total fără TVA · TVA · Total de plată”; bară fixă jos cu totalul și „Continuă spre livrare”; „Continuă cumpărăturile” ca link.
 4. Checkout (comandă fără cont, varianta principală)
-   - Sus, restrâns: „Total … · 5 produse ▾”.
+   - Sus, restrâns: „Total … · 5 produse ▾”, cu comutatorul TVA lângă el; deschis arată „Total fără TVA · TVA · Total de plată”. Același sumar apare și la final, deasupra butonului.
    - Pași: Date (persoană fizică / firmă; la firmă CUI + „Preia date ANAF” care completează firma – simulat cu date de test marcate ca exemplu), Livrare, Plată. Secțiunile terminate se restrâng pe un rând.
    - Livrare: easybox și curier GLS, fiecare cu costul (același ca în coș) și termenul. Easybox: alegere locker dintr-o listă de test, confirmat înainte de afișare; adresa scrisă rămâne și trece în facturare.
-   - Plată: ramburs cu limita scrisă pe opțiune înainte de alegere; la easybox rambursul apare indisponibil cu „Indisponibil la easybox, plătești cu cardul la locker”; card; OP în avans pentru firme, cu rândul „Reducere OP −2%” și totalul recalculat.
+   - Plată: ramburs cu limita scrisă pe opțiune înainte de alegere; la easybox rambursul apare indisponibil cu „Plata la livrare nu e disponibilă la easybox. [DE COMPLETAT DE CLIENT: plata cu cardul la locker]”; card; OP în avans pentru firme, cu rândul „Reducere OP −2%” și totalul recalculat.
    - Câmpuri cu completare automată corectă; tastatură numerică la telefon și cod poștal.
    - Buton final fix jos, care trece în „Se procesează…” și se dezactivează după un tap.
 5. Confirmare simplă: număr de comandă de test, rezumat, termen de livrare, telefon.
@@ -65,7 +65,10 @@ Header comun (produs, panou, coș): logo, comutator „fără TVA / cu TVA” de
 - Retur în 30 de zile, cu formular online fără cont.
 - Reducere 2% la plata prin OP în avans, aplicată în checkout.
 - La easybox, rambursul cash nu e disponibil.
-- Lista de lockere easybox și răspunsul ANAF sunt date de test.
+## Date de test în prototip
+- Lista de lockere easybox și răspunsul „Preia date ANAF” sunt date de test.
+- Numărul de comandă de pe confirmare e de test.
+
 Recenziile/ratingurile nu apar în prototip.
 
 ## Build static pentru GitHub Pages – răspuns sincer
