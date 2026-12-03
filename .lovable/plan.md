@@ -1,0 +1,79 @@
+# SafetyOne – prototip mobil: produs → coș → checkout
+
+Prototip vizual finisat, doar pentru telefon (375 px), cu identitatea safetyone.ro (logo țestoasă, galben, negru, gri închis, Jost). Totul rulează în browser, fără server, cu date fixe; nicio comandă nu pleacă nicăieri.
+
+## Drumul
+```text
+Pagina produs FW65 ─► Panou „Adăugat în coș” ─► Coș ─► Checkout ─► Confirmare
+        ▲                    │ Continuă cumpărăturile (link)
+        └────────────────────┘
+```
+
+## Ce am verificat pe pagina live FW65
+Adresa: /incaltaminte/p/bocanci-steelite-taskforce-s3-hro-fw65.html
+- Nume: „Bocanci Steelite™ Taskforce S3 HRO”, cod FW65, brand Portwest, culoare negru (o singură culoare).
+- Prețuri fără TVA: 360.87 lei (1–4 buc.), 342.81 lei (de la 5), 324.77 lei (de la 20). Prețul cu TVA nu apare în textul paginii (se calculează în browser pe site).
+- Mărimi: 37–48, afișate dublat în pagina actuală. Stocul pe mărime e marcat doar vizual (suficient / limitat / epuizat), nu l-am putut citi.
+- Livrare: „în stoc intern: 1–2 zile lucrătoare, maximum 3”; „fără stoc intern: maximum 7 zile lucrătoare”. Pe pagină apare „Estimare livrare: 7 zile lucratoare”.
+- Transport: gratuit de la 2000 lei + TVA; easybox 17 lei (sub 4 kg) / 22 lei (4–8 kg); GLS 22 / 26 / 30 / 38 lei după greutate, toate cu TVA. Ramburs doar prin GLS.
+- Fișa tehnică: EN ISO 20345:2022 +A1:2024 S3 (SR HRO), descrierea, material caramb (piele spălțuită / 1200D Oxford), talpă EVA/cauciuc, cele 9 caracteristici, link PDF Portwest.
+- Imagini: 2 fotografii de produs.
+- Linkuri ofertă: „cere ofertă personalizată” și „cere ofertă SICAP”.
+- Accesorii SK18, FC81, FC86, BL120 există în datele de produs strânse deja (nume, preț, poză).
+
+## Ecranele și ce conține fiecare
+
+Header comun (produs, panou, coș): logo, comutator „fără TVA / cu TVA” de 44 px, coș cu număr de produse. Alegerea TVA se păstrează pe toate ecranele. Checkout: header redus – logo, „Înapoi la coș”, telefonul 0800 800 047.
+
+1. Pagina de produs
+   - Galerie cu cele 2 poze, cod + nume, preț pe bucată (după comutator) și „plus transport” care se deschide lângă preț (easybox de la 17 lei, curier de la 22 lei, gratuit peste 2.000 lei + TVA).
+   - 3 plăci egale de prag: 1–4 / 5–19 / 20+ buc., cu placa activă evidențiată la schimbarea cantității.
+   - Selector de mărime: fiecare mărime o dată, epuizatele tăiate și neselectabile, nicio mărime preselectată; link „Ghid mărimi” (tabel în cm + „Cum măsori”). După alegere: mesajul de disponibilitate și data estimată.
+   - Cantitate + butonul principal cât mai sus. Fără mărime, butonul spune „Alege mărimea” și duce la selector.
+   - Sub buton: „Total 5 × … = … lei · economisești … lei” (calculat din prețul afișat), apoi linkurile „cere ofertă”, apoi cele 3 rânduri: retur, plată, telefon.
+   - Fișa tehnică pliabilă.
+   - Bară fixă jos când butonul principal iese din ecran: preț/buc., mărimea aleasă, „Adaugă în coș”.
+2. Panoul după „Adaugă în coș” (se deschide de jos, imediat)
+   - Produsul adăugat (mărime, cantitate), subtotalul coșului, „Mai ai X lei până la transport gratuit” cu bară de progres / „Ai transport gratuit”.
+   - 2–3 accesorii cu „+ Adaugă” dintr-un tap; „Vezi coșul” și „Continuă cumpărăturile”.
+3. Coș
+   - Rânduri de produs cu cantitate și „Șterge” scris (zonă de 44 px), care funcționează după orice schimbare de cantitate.
+   - Bara spre transport gratuit, același termen de livrare cu dată estimată.
+   - „Completează comanda”: cele 4 accesorii, ordonate după cât de aproape aduc coșul de prag.
+   - Sumar „Total fără TVA · TVA · Total de plată”; bară fixă jos cu totalul și „Continuă spre livrare”; „Continuă cumpărăturile” ca link.
+4. Checkout (comandă fără cont, varianta principală)
+   - Sus, restrâns: „Total … · 5 produse ▾”.
+   - Pași: Date (persoană fizică / firmă; la firmă CUI + „Preia date ANAF” care completează firma – simulat cu date de test marcate ca exemplu), Livrare, Plată. Secțiunile terminate se restrâng pe un rând.
+   - Livrare: easybox și curier GLS, fiecare cu costul (același ca în coș) și termenul. Easybox: alegere locker dintr-o listă de test, confirmat înainte de afișare; adresa scrisă rămâne și trece în facturare.
+   - Plată: ramburs cu limita scrisă pe opțiune înainte de alegere; la easybox rambursul apare indisponibil cu „Indisponibil la easybox, plătești cu cardul la locker”; card; OP pentru firme, cu rândul „Reducere OP −2%” și totalul recalculat.
+   - Câmpuri cu completare automată corectă; tastatură numerică la telefon și cod poștal.
+   - Buton final fix jos, care trece în „Se procesează…” și se dezactivează după un tap.
+5. Confirmare simplă: număr de comandă de test, rezumat, termen de livrare, telefon.
+
+## Ce rămâne [DE COMPLETAT DE CLIENT: …]
+- Stocul pe fiecare mărime (prototipul arată structura cu valori marcate ca exemplu).
+- Regula exactă a termenului: pe site apare „1–2 zile lucrătoare” în stoc, nu „24 h”; folosesc textul de pe site până confirmați.
+- Ora limită pentru expediere în aceeași zi și zilele libere, pentru data estimată.
+- Cota TVA folosită la calcul (pagina nu o afișează ca text).
+- Plafonul rambursului.
+- Reducerea OP de 2% și condițiile OP (nu apar pe site).
+- Plata cu cardul online și la locker (nu am găsit-o confirmată pe pagină).
+- Retur în 30 de zile: verific pagina de termeni a site-ului; dacă nu găsesc, rămâne marcat.
+- Greutatea coletului (decide tariful exact easybox/GLS).
+- Valorile din tabelul de mărimi în cm și textul „Cum măsori”.
+- Lista de lockere easybox și răspunsul ANAF sunt date de test.
+Recenziile/ratingurile nu apar în prototip.
+
+## Build static pentru GitHub Pages – răspuns sincer
+Proiectul e TanStack Start, cu ieșire pentru Cloudflare. Configurația folosită (versiunea 2.28) permite pre-randarea paginilor în HTML static, așa că un build static pare posibil, dar nu l-am rulat încă. Primul pas al implementării este o probă: build cu pre-randare, deschis dintr-un server de fișiere simplu, cu refresh și cu un subdosar de bază. Dacă proba eșuează, vă spun înainte să construiesc ecranele și propun varianta: un build separat doar de client.
+
+## Detalii tehnice
+- Rutare: un singur URL („/”) pre-randat; ecranele (produs, coș, checkout, confirmare) comutate prin hash (#/cos, #/checkout), deci refresh-ul merge pe GitHub Pages fără 404. Copie `404.html` = `index.html` ca rezervă.
+- Configurare: script nou `build:pages` care setează `base` pe numele repo-ului (variabilă de mediu, implicit „/” pentru previzualizarea Lovable) și pre-randarea cu `autoStaticPathsDiscovery: false`, `pages: [{ path: "/" }]`; `basepath` aliniat în router. Build-ul obișnuit rămâne neschimbat ca preview-ul Lovable să meargă.
+- Ieșirea statică (folderul client) se publică prin GitHub Actions către Pages; `.nojekyll` inclus.
+- Fără funcții de server, fără bază de date; starea coșului și alegerea TVA în memorie + sessionStorage, citite doar în browser.
+- Imaginile prototipului (2 poze FW65, 4 accesorii, logo) descărcate de pe safetyone.ro în `public/prototype/` ca fișiere reale, referite relativ la `base`.
+- Culorile (oklch) și Jost în `styles.css` / head-ul rădăcinii; `meta robots noindex, nofollow`; robots.txt cu Disallow.
+- Date: `src/data/fw65.ts` cu ce e listat mai sus, placeholder-ele ca text vizibil `[DE COMPLETAT DE CLIENT: …]`.
+- Logica de preț (prag după cantitate, TVA, economie, prag transport, ordonarea accesoriilor, OP −2%) în funcții separate, cu teste mici.
+- Capturile de referință nu se salvează în proiect.
