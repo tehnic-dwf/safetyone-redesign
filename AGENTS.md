@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## SafetyOne
+- Brand images live as lovable-assets pointers in src/assets (brand/, partners/, products/); why: keep binaries out of the repo.
+- Product catalog seed is src/data/products.json scraped from safetyone.ro; why: static data until a real catalog is decided.
