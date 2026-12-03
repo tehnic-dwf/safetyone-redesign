@@ -176,16 +176,45 @@ export const FOOTER = {
 export const HOME = {
   heroTitle: "Pregătește echipa pentru sezonul rece",
   heroText: "Echipamente de iarnă pentru echipele din teren. Livrare din stoc în 1–2 zile lucrătoare.",
-  // Category cards: big photo + small products, real items from products.json.
-  categories: [
-    { label: "Încălțăminte de protecție", url: "#/incaltaminte", big: "fw65-1.webp", small: ["FC18", "SJ5754", "FE04"] },
-    { label: "Medical: halate și costume", url: "https://www.safetyone.ro/seturi/medicale-iarna-2026-2027.html", big: "cat-products/so14.webp", small: ["SO13"] },
-    { label: "HoReCa: tunici și șorțuri", url: "https://www.safetyone.ro/seturi/horeca-iarna-2026-2027.html", big: "cat-products/c733.webp", small: ["S903", "C070", "2208"] },
-    { label: "Îmbrăcăminte de iarnă", url: "https://www.safetyone.ro/seturi/safety-iarna-2026-2027.html", big: "cat-products/pw369.webp", small: ["T400", "ES466", "S463"] },
-    { label: "Mănuși de protecție", url: "https://www.safetyone.ro/produse/manusi-de-protectie", big: "cat-products/a146.webp", small: ["A080", "GL14"] },
+  // Category sliders: one product photo per card, real items from products.json.
+  categoryRows: [
+    [
+      { label: "Încălțăminte de protecție", url: "#/incaltaminte", image: "fw65-1.webp" },
+      { label: "Medical: halate și costume", url: "https://www.safetyone.ro/seturi/medicale-iarna-2026-2027.html", image: "cat-products/so14.webp" },
+      { label: "HoReCa: tunici și șorțuri", url: "https://www.safetyone.ro/seturi/horeca-iarna-2026-2027.html", image: "cat-products/c733.webp" },
+    ],
+    [
+      { label: "Îmbrăcăminte de iarnă", url: "https://www.safetyone.ro/seturi/safety-iarna-2026-2027.html", image: "cat-products/pw369.webp" },
+      { label: "Mănuși de protecție", url: "https://www.safetyone.ro/produse/manusi-de-protectie", image: "cat-products/a146.webp" },
+      { label: "Veste reflectorizante", url: "https://www.safetyone.ro/rezultate?keyword=vesta%20reflectorizanta", image: "cat-products/c470.webp" },
+    ],
   ],
+  // Customer photos from the safetyone.ro homepage (text is inside the image).
+  reviews: [
+    { image: "home/review_SO27.webp", url: "https://www.safetyone.ro/imbracaminte/p/costum-medical-dama-elis-so27.html", alt: "Recenzie client, costum medical SO27" },
+    { image: "home/review_FE08.webp", url: "https://www.safetyone.ro/incaltaminte/p/fe08-fe08.html", alt: "Recenzie client, încălțăminte FE08" },
+    { image: "home/review_KWJM32.webp", url: "https://www.safetyone.ro/imbracaminte/p/jacheta-bucatar-cu-maneca-scurta-jeans-style-kwjm32.html", alt: "Recenzie client, jachetă bucătar KWJM32" },
+  ],
+  customUrl: "https://www.safetyone.ro/static/broderie-imprimerie.html",
+  more: [
+    { title: "Ofertă personalizată", text: "Spune-ne de ce ai nevoie", image: "home/cere-oferta.webp", url: "https://www.safetyone.ro/static/oferta-personalizata.html" },
+    { title: "Echipament pentru doamne", text: "Creat de femei, pentru femei", image: "home/dama-mobil.webp", url: "https://www.safetyone.ro/rezultate?keyword=dama" },
+    { title: "Revânzători", text: "Parteneriate durabile", image: "home/reseller-v2.webp", url: "https://www.safetyone.ro/static/revanzatori.html" },
+  ],
+  ranges: [
+    { name: "Dynamic", image: "home/dynamic.webp", url: "https://www.safetyone.ro/seturi/dynamic-4x-stretch.html" },
+    { name: "Durable", image: "home/durable.webp", url: "https://www.safetyone.ro/seturi/durable-technical-workwear.html" },
+    { name: "Stretch", image: "home/stretch.webp", url: "https://www.safetyone.ro/seturi/stretch-workwear.html" },
+    { name: "Versatile", image: "home/versatile.webp", url: "https://www.safetyone.ro/seturi/versatile-wokwear.html" },
+    { name: "Performance", image: "home/performance.webp", url: "https://www.safetyone.ro/seturi/performance-workwear.html" },
+    { name: "Street", image: "home/street.webp", url: "https://www.safetyone.ro/seturi/active-street-workwear.html" },
+  ],
+  guide: {
+    title: "Cum alegi mănușile de protecție în funcție de risc",
+    image: "home/ghid-manusi.jpg",
+    url: "https://www.safetyone.ro/blog/ghid-cum-alegi-manusi-de-protectie-in-functie-de-risc.html",
+  },
   chips: [
-    { label: "Veste reflectorizante", url: "https://www.safetyone.ro/rezultate?keyword=vesta%20reflectorizanta" },
     { label: "Protecție personală", url: "https://www.safetyone.ro/protectie-personala.html" },
     { label: "Personalizare", url: "https://www.safetyone.ro/static/broderie-imprimerie.html" },
     { label: "Outlet", url: "https://www.safetyone.ro/sale.html" },

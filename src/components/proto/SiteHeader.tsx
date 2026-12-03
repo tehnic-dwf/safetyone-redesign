@@ -37,6 +37,9 @@ export function SiteHeader() {
               {vat === "fara" ? "fără TVA" : "cu TVA"} <ChevronDown className="h-3.5 w-3.5" />
             </span>
           </button>
+          <a href="https://www.safetyone.ro/login" aria-label="Contul meu" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
+            <User className="h-5 w-5" />
+          </a>
           <button type="button" onClick={() => go("cos")} aria-label={`Coș, ${count} produse`} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10">
             <ShoppingCart className="h-5 w-5" />
             {count > 0 && (
