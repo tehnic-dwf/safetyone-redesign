@@ -33,6 +33,7 @@ use the editor.
 - Brand images live as lovable-assets pointers in src/assets (brand/, partners/, products/); why: keep binaries out of the repo.
 - Product catalog seed is src/data/products.json scraped from safetyone.ro; why: static data until a real catalog is decided.
 - The mobile prototype is one route (/) whose screens switch by URL hash (#/cos, #/checkout, #/confirmare); why: GitHub Pages serves static files, so refresh must never need a server route.
-- `PAGES_BASE=/<repo>/ bun run build:pages` prerenders / into dist/client with that base; unset, the normal Lovable build is untouched. Why: static hosting on GitHub Pages while the Lovable preview keeps working.
+- `PAGES_BASE=/<repo>/ npm run build:pages` prerenders / with that base, then scripts/pages-dist.mjs copies whichever output holds index.html (.output/public outside Lovable, dist/client in the sandbox) into pages-dist/ with 404.html and .nojekyll; the workflow uploads pages-dist and fails if index.html is missing. Unset, the normal Lovable build is untouched. Why: the output folder differs between environments.
 - Prototype images are real files in public/prototype/, referenced via import.meta.env.BASE_URL; why: the GitHub Pages copy must not depend on Lovable-hosted assets.
-- Prices live in src/data/fw65.ts as separate with/without-VAT values; never derive one from a VAT rate in code. Why: the client supplies both values.
+- Prices live in src/data/fw65.ts as separate with/without-VAT values taken from safetyone.ro (FW65 on 18.11, accessories on 03.12; accessory without-VAT values calculated once at 21%), all to be reconfirmed with the client; code never derives a price from a VAT rate. Why: displayed prices must match the site exactly.
+- Cart totals exclude shipping until a delivery option is chosen in checkout (no preselection, options sorted by price); one label/value feeds both summary and bottom bar. Why: no shipping cost is shown before it is known.

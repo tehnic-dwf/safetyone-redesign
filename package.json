@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:pages": "vite build && cp dist/client/index.html dist/client/404.html && touch dist/client/.nojekyll"
+    "build:pages": "vite build && node scripts/pages-dist.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",

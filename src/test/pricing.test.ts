@@ -3,6 +3,9 @@ import { ACCESSORIES, FW65 } from "@/data/fw65";
 import {
   addWorkingDays,
   applyOpDiscount,
+  grandTotal,
+  sortShipOptions,
+  totalLabel,
   deliveryDays,
   lineTotal,
   orderAccessories,
@@ -48,5 +51,19 @@ describe("checkout", () => {
     expect(deliveryDays(["in_stoc", "la_comanda"])).toBe(7);
     const fri = new Date(2026, 11, 4);
     expect(addWorkingDays(fri, 2).getDate()).toBe(8);
+  });
+});
+
+describe("shipping in totals", () => {
+  it("cart total excludes shipping until a delivery option is chosen", () => {
+    expect(grandTotal(1714.05, null)).toBe(1714.05);
+    expect(totalLabel(null)).toBe("Total de plată (fără transport)");
+  });
+  it("adds the chosen option's cost", () => {
+    expect(grandTotal(1714.05, 17)).toBe(1731.05);
+  });
+  it("orders delivery options cheapest first", () => {
+    const r = sortShipOptions([{ method: "gls", cost: 22 }, { method: "easybox", cost: 17 }], false);
+    expect(r.map((o) => o.method)).toEqual(["easybox", "gls"]);
   });
 });

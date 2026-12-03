@@ -15,14 +15,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install
-      - run: bun run build:pages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm run build:pages
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
+      - name: Check the site exists before publishing
+        run: |
+          ls -la pages-dist
+          test -f pages-dist/index.html || { echo "pages-dist/index.html missing"; exit 1; }
+          test -f pages-dist/404.html || { echo "pages-dist/404.html missing"; exit 1; }
+          grep -q '/${{ github.event.repository.name }}/' pages-dist/index.html || { echo "base path missing in index.html"; exit 1; }
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/client
+          path: pages-dist
   deploy:
     needs: build
     runs-on: ubuntu-latest

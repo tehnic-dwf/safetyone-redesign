@@ -16,6 +16,7 @@ export const FW65 = {
   brand: "Portwest",
   color: "negru",
   images: [img("fw65-1.webp"), img("fw65-2.webp")],
+  // With- and without-VAT prices both taken from safetyone.ro on 18.11; to be reconfirmed with the client.
   priceNote: "preț din 18.11, de reconfirmat",
   tiers: [
     { min: 1, label: "1–4 buc.", withVat: 360.87, withoutVat: 298.24 },
@@ -67,7 +68,8 @@ export type Accessory = {
   withoutVat: number;
 };
 
-// Prices for 1 buc., with and without VAT, as confirmed by the client.
+// Prices for 1 buc. The with-VAT prices were taken from safetyone.ro on 03.12; the
+// without-VAT prices were calculated once from them at 21% VAT. All to be reconfirmed with the client.
 export const ACCESSORY_PRICE_NOTE = "preț din 03.12, de reconfirmat";
 export const ACCESSORIES: Accessory[] = [
   { code: "SK18", name: "Soseta pentru Vreme Extrem de Rece", image: img("sk18.webp"), withVat: 41.64, withoutVat: 34.41 },

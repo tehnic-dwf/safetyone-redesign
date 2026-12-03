@@ -67,3 +67,19 @@ export const formatLei = (n: number) =>
 
 export const formatDate = (d: Date) =>
   d.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
+
+/** Delivery options, cheapest first; free shipping makes every option 0. */
+export function sortShipOptions<T extends { cost: number }>(options: readonly T[], free: boolean): T[] {
+  return options.map((o) => ({ ...o, cost: free ? 0 : o.cost })).sort((a, b) => a.cost - b.cost);
+}
+
+/** Amount to pay: products plus shipping only once a delivery option is known. */
+export function grandTotal(productsWithVat: number, shipping: number | null): number {
+  return round2(productsWithVat + (shipping ?? 0));
+}
+
+/** Label for the total, saying whether shipping is included. */
+export function totalLabel(shipping: number | null): string {
+  if (shipping === null) return "Total de plată (fără transport)";
+  return shipping === 0 ? "Total de plată (transport gratuit)" : "Total de plată (cu transport)";
+}

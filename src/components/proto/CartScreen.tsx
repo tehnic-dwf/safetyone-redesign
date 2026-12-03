@@ -1,6 +1,6 @@
 import { Minus, Plus } from "lucide-react";
-import { ACCESSORIES, ACCESSORY_PRICE_NOTE } from "@/data/fw65";
-import { formatLei, orderAccessories } from "@/lib/pricing";
+import { ACCESSORIES, ACCESSORY_PRICE_NOTE, SHIPPING } from "@/data/fw65";
+import { formatLei, orderAccessories, totalLabel } from "@/lib/pricing";
 import { useStore, useTotals } from "./store";
 import { AccessoryRow } from "./AddedSheet";
 import { DeliveryLine, FreeShippingBar, Summary, Todo } from "./ui";
@@ -8,7 +8,6 @@ import { DeliveryLine, FreeShippingBar, Summary, Todo } from "./ui";
 export function CartScreen() {
   const { vat, setQty, remove, go } = useStore();
   const t = useTotals();
-  const vatLabel = vat === "cu" ? "cu TVA" : "fără TVA";
 
   if (t.priced.length === 0) {
     return (
@@ -55,16 +54,16 @@ export function CartScreen() {
       </section>
 
       <section className="rounded-xl bg-muted p-4">
-        <Summary t={t} />
-        <p className="mt-2 text-xs text-muted-foreground">Transport: easybox de la 17 lei, curier de la 22 lei, gratuit peste 2.000 lei + TVA.</p>
+        <Summary t={t} pendingShipping={`de la ${formatLei(SHIPPING.easyboxFrom)}`} />
+        {t.shipping === null && <p className="mt-2 text-xs text-muted-foreground">Costul exact al transportului se stabilește la pasul de livrare. Gratuit peste 2.000 lei + TVA.</p>}
       </section>
 
       <button type="button" onClick={() => go("produs")} className="h-11 w-full text-sm font-semibold underline underline-offset-4">Continuă cumpărăturile</button>
 
       <div className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[430px] items-center gap-3 border-t bg-background/95 p-3 backdrop-blur">
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="text-xs text-muted-foreground">Total {vatLabel}</p>
-          <p className="text-lg font-extrabold">{formatLei(vat === "cu" ? t.sumWith : t.sumWithout)}</p>
+          <p className="text-xs text-muted-foreground">{totalLabel(t.shipping)}</p>
+          <p className="text-lg font-extrabold">{formatLei(t.grand)}</p>
         </div>
         <button type="button" onClick={() => go("checkout")} className="h-12 shrink-0 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Continuă spre livrare</button>
       </div>

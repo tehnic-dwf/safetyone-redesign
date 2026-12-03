@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { SHIPPING, TODO } from "@/data/fw65";
-import { formatDate, formatLei } from "@/lib/pricing";
+import { formatDate, formatLei, sortShipOptions } from "@/lib/pricing";
 import { useStore, useTotals, type PayMethod, type ShipMethod } from "./store";
 import { Summary, Todo, VatToggle } from "./ui";
 
@@ -61,7 +61,7 @@ export function CheckoutScreen() {
   const [type, setType] = useState<"pf" | "pj">("pj");
   const [f, setF] = useState({ given: "", family: "", email: "", tel: "", company: "", cui: "", regCom: "", address: "", city: "", county: "", postal: "" });
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
-  const [ship, setShip] = useState<ShipMethod>("gls");
+  const [ship, setShip] = useState<ShipMethod | null>(null);
   const [locker, setLocker] = useState<string | null>(null);
   const [pay, setPay] = useState<PayMethod | null>(null);
   const [openSum, setOpenSum] = useState(false);
@@ -69,7 +69,13 @@ export function CheckoutScreen() {
   const t = useTotals({ ship, ...(pay ? { pay } : {}) });
 
   const anaf = () => setF((p) => ({ ...p, company: "Firmă Exemplu SRL (date de test)", regCom: "J00/000/2026 (date de test)", address: p.address || "Str. Exemplu nr. 1 (date de test)", city: p.city || "București", county: p.county || "București" }));
-  const shipCost = (m: ShipMethod) => (t.free ? 0 : m === "easybox" ? SHIPPING.easyboxFrom : SHIPPING.courierFrom);
+  const shipOptions = sortShipOptions(
+    [
+      { method: "easybox" as ShipMethod, cost: SHIPPING.easyboxFrom },
+      { method: "gls" as ShipMethod, cost: SHIPPING.courierFrom },
+    ],
+    t.free,
+  );
   const deliveryText = `${t.days === 2 ? "1–2" : "maximum 7"} zile lucrătoare · estimat ${formatDate(t.date)}`;
 
   const place = () => {
@@ -94,7 +100,7 @@ export function CheckoutScreen() {
       <div className="rounded-xl bg-muted">
         <div className="flex items-center gap-2 p-2 pl-3">
           <button type="button" onClick={() => setOpenSum((v) => !v)} aria-expanded={openSum} className="flex h-11 min-w-0 flex-1 items-center gap-1 text-left text-sm">
-            <span className="min-w-0 leading-tight"><span className="block font-bold">Total {formatLei(t.grand)}</span><span className="block">{t.count} produse</span></span><ChevronDown className={`h-4 w-4 shrink-0 ${openSum ? "rotate-180" : ""}`} />
+            <span className="min-w-0 leading-tight"><span className="block font-bold">Total {formatLei(t.grand)}{t.shipping === null ? " (fără transport)" : ""}</span><span className="block">{t.count} produse</span></span><ChevronDown className={`h-4 w-4 shrink-0 ${openSum ? "rotate-180" : ""}`} />
           </button>
           <VatToggle />
         </div>
@@ -140,13 +146,13 @@ export function CheckoutScreen() {
         </div>
       </Step>
 
-      <Step n={2} title="Livrare" done={step > 2} open={step === 2} onEdit={() => setStep(2)} summary={ship === "easybox" ? locker ?? "Easybox" : `Curier GLS la ${f.address || "adresa de facturare"}`}>
+      <Step n={2} title="Livrare" done={step > 2} open={step === 2} onEdit={() => setStep(2)} summary={ship === "easybox" ? locker ?? "Easybox" : ship === "gls" ? `Curier GLS la ${f.address || "adresa de facturare"}` : ""}>
         <div className="space-y-2">
-          {(["gls", "easybox"] as const).map((m) => (
+          {shipOptions.map(({ method: m, cost }) => (
             <label key={m} className={`flex min-h-14 items-start gap-3 rounded-lg border p-3 ${ship === m ? "border-foreground bg-muted" : ""}`}>
               <input type="radio" name="ship" className="mt-1 h-5 w-5 accent-foreground" checked={ship === m} onChange={() => { setShip(m); if (m === "easybox" && pay === "ramburs") setPay(null); }} />
               <span className="min-w-0 flex-1 text-sm">
-                <span className="flex justify-between font-semibold"><span>{m === "gls" ? "Curier GLS" : "Sameday Easybox"}</span><span>{shipCost(m) === 0 ? "gratuit" : `${formatLei(shipCost(m))}`}</span></span>
+                <span className="flex justify-between font-semibold"><span>{m === "gls" ? "Curier GLS" : "Sameday Easybox"}</span><span>{cost === 0 ? "gratuit" : `de la ${formatLei(cost)}`}</span></span>
                 <span className="block text-muted-foreground">{deliveryText}</span>
               </span>
             </label>
@@ -161,7 +167,7 @@ export function CheckoutScreen() {
             </fieldset>
           )}
           <p className="text-xs text-muted-foreground">Adresa scrisă la pasul 1 rămâne și se folosește pentru facturare. <Todo>{SHIPPING.weightNote}</Todo></p>
-          <button type="button" disabled={ship === "easybox" && !locker} onClick={() => setStep(3)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background disabled:opacity-40">Continuă</button>
+          <button type="button" disabled={ship === null || (ship === "easybox" && !locker)} onClick={() => setStep(3)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background disabled:opacity-40">Continuă</button>
         </div>
       </Step>
 

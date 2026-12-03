@@ -3,6 +3,7 @@ import { ACCESSORIES, FW65, OP_DISCOUNT, SHIPPING, type Stock } from "@/data/fw6
 import {
   addWorkingDays,
   deliveryDays,
+  grandTotal,
   lineTotal,
   remainingToFree,
   round2,
@@ -127,7 +128,7 @@ export function priceLine(l: CartLine): PricedLine {
 export type ShipMethod = "easybox" | "gls";
 export type PayMethod = "ramburs" | "card" | "op";
 
-export function useTotals(opts?: { ship?: ShipMethod; pay?: PayMethod }) {
+export function useTotals(opts?: { ship?: ShipMethod | null; pay?: PayMethod }) {
   const { lines } = useStore();
   const priced = lines.map(priceLine);
   const sumWithout = round2(priced.reduce((s, l) => s + l.totalWithout, 0));
@@ -139,8 +140,9 @@ export function useTotals(opts?: { ship?: ShipMethod; pay?: PayMethod }) {
   const opDiscount = op ? round2(sumWith - productsWith) : 0;
   const remaining = remainingToFree(sumWithout, SHIPPING.freeFromWithoutVat);
   const free = remaining === 0 && lines.length > 0;
-  const shipBase = opts?.ship === "easybox" ? SHIPPING.easyboxFrom : SHIPPING.courierFrom;
-  const shipping = free ? 0 : shipBase;
+  // Shipping is unknown (null) until a delivery option is chosen in checkout.
+  const ship = opts?.ship ?? null;
+  const shipping: number | null = free ? 0 : ship === null ? null : ship === "easybox" ? SHIPPING.easyboxFrom : SHIPPING.courierFrom;
   const days = deliveryDays(priced.map((l) => l.stock));
   const date = addWorkingDays(new Date(), days);
   return {
@@ -155,7 +157,7 @@ export function useTotals(opts?: { ship?: ShipMethod; pay?: PayMethod }) {
     remaining,
     free,
     shipping,
-    grand: round2(productsWith + shipping),
+    grand: grandTotal(productsWith, shipping),
     days,
     date,
   };

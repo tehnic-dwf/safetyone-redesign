@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Phone, ShoppingCart, X, ChevronLeft } from "lucide-react";
 import { PHONE, img } from "@/data/fw65";
-import { formatDate, formatLei } from "@/lib/pricing";
+import { formatDate, formatLei, totalLabel } from "@/lib/pricing";
 import { useStore, useTotals } from "./store";
 
 export function VatToggle() {
@@ -100,7 +100,7 @@ export function DeliveryLine({ days, date }: { days: number; date: Date }) {
   );
 }
 
-export function Summary({ t, showShipping = true }: { t: ReturnType<typeof useTotals>; showShipping?: boolean }) {
+export function Summary({ t, pendingShipping = "se alege la livrare" }: { t: ReturnType<typeof useTotals>; pendingShipping?: string }) {
   return (
     <dl className="space-y-1.5 text-sm">
       {t.opDiscount > 0 && (
@@ -117,15 +117,13 @@ export function Summary({ t, showShipping = true }: { t: ReturnType<typeof useTo
         <dt>TVA</dt>
         <dd>{formatLei(t.vatAmount)}</dd>
       </div>
-      {showShipping && (
-        <div className="flex justify-between">
-          <dt>Transport (cu TVA)</dt>
-          <dd>{t.shipping === 0 ? "gratuit" : formatLei(t.shipping)}</dd>
-        </div>
-      )}
+      <div className="flex justify-between gap-2">
+        <dt>Transport (cu TVA)</dt>
+        <dd>{t.shipping === null ? pendingShipping : t.shipping === 0 ? "gratuit" : formatLei(t.shipping)}</dd>
+      </div>
       <div className="flex justify-between border-t pt-2 text-base font-bold">
-        <dt>Total de plată</dt>
-        <dd>{formatLei(showShipping ? t.grand : t.productsWith)}</dd>
+        <dt>{totalLabel(t.shipping)}</dt>
+        <dd>{formatLei(t.grand)}</dd>
       </div>
     </dl>
   );
