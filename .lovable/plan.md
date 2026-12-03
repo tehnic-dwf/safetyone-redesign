@@ -12,7 +12,10 @@ Pagina produs FW65 ─► Panou „Adăugat în coș” ─► Coș ─► Check
 ## Ce am verificat pe pagina live FW65
 Adresa: /incaltaminte/p/bocanci-steelite-taskforce-s3-hro-fw65.html
 - Nume: „Bocanci Steelite™ Taskforce S3 HRO”, cod FW65, brand Portwest, culoare negru (o singură culoare).
-- Prețuri fără TVA: 360.87 lei (1–4 buc.), 342.81 lei (de la 5), 324.77 lei (de la 20). Prețul cu TVA nu apare în textul paginii (se calculează în browser pe site).
+- Prețuri: textul paginii live arată doar un set (360,87 / 342,81 / 324,77 lei), fără să pot citi care variantă TVA e selectată. Folosesc valorile din 18.11, marcate „preț din 18.11, de reconfirmat”:
+  - cu TVA: 360,87 lei (1–4 buc.), 342,81 lei (5–19), 324,77 lei (20+)
+  - fără TVA: 298,24 lei (1–4 buc.), 283,32 lei (5–19), 268,41 lei (20+)
+  - Comutatorul alege între cele două seturi; TVA-ul nu se calculează din cotă. Rândul „TVA” din sumar = total cu TVA − total fără TVA.
 - Mărimi: 37–48, afișate dublat în pagina actuală. Stocul pe mărime e marcat doar vizual (suficient / limitat / epuizat), nu l-am putut citi.
 - Livrare: „în stoc intern: 1–2 zile lucrătoare, maximum 3”; „fără stoc intern: maximum 7 zile lucrătoare”. Pe pagină apare „Estimare livrare: 7 zile lucratoare”.
 - Transport: gratuit de la 2000 lei + TVA; easybox 17 lei (sub 4 kg) / 22 lei (4–8 kg); GLS 22 / 26 / 30 / 38 lei după greutate, toate cu TVA. Ramburs doar prin GLS.
@@ -30,7 +33,7 @@ Header comun (produs, panou, coș): logo, comutator „fără TVA / cu TVA” de
    - 3 plăci egale de prag: 1–4 / 5–19 / 20+ buc., cu placa activă evidențiată la schimbarea cantității.
    - Selector de mărime: fiecare mărime o dată, epuizatele tăiate și neselectabile, nicio mărime preselectată; link „Ghid mărimi” (tabel în cm + „Cum măsori”). După alegere: mesajul de disponibilitate și data estimată.
    - Cantitate + butonul principal cât mai sus. Fără mărime, butonul spune „Alege mărimea” și duce la selector.
-   - Sub buton: „Total 5 × … = … lei · economisești … lei” (calculat din prețul afișat), apoi linkurile „cere ofertă”, apoi cele 3 rânduri: retur, plată, telefon.
+   - Sub buton: „Total 5 × … = … lei · economisești … lei” (calculat din prețul de prag afișat, față de prețul 1–4 buc.), apoi linkurile „cere ofertă”, apoi cele 3 rânduri: retur, plată, telefon.
    - Fișa tehnică pliabilă.
    - Bară fixă jos când butonul principal iese din ecran: preț/buc., mărimea aleasă, „Adaugă în coș”.
 2. Panoul după „Adaugă în coș” (se deschide de jos, imediat)
@@ -45,27 +48,28 @@ Header comun (produs, panou, coș): logo, comutator „fără TVA / cu TVA” de
    - Sus, restrâns: „Total … · 5 produse ▾”.
    - Pași: Date (persoană fizică / firmă; la firmă CUI + „Preia date ANAF” care completează firma – simulat cu date de test marcate ca exemplu), Livrare, Plată. Secțiunile terminate se restrâng pe un rând.
    - Livrare: easybox și curier GLS, fiecare cu costul (același ca în coș) și termenul. Easybox: alegere locker dintr-o listă de test, confirmat înainte de afișare; adresa scrisă rămâne și trece în facturare.
-   - Plată: ramburs cu limita scrisă pe opțiune înainte de alegere; la easybox rambursul apare indisponibil cu „Indisponibil la easybox, plătești cu cardul la locker”; card; OP pentru firme, cu rândul „Reducere OP −2%” și totalul recalculat.
+   - Plată: ramburs cu limita scrisă pe opțiune înainte de alegere; la easybox rambursul apare indisponibil cu „Indisponibil la easybox, plătești cu cardul la locker”; card; OP în avans pentru firme, cu rândul „Reducere OP −2%” și totalul recalculat.
    - Câmpuri cu completare automată corectă; tastatură numerică la telefon și cod poștal.
    - Buton final fix jos, care trece în „Se procesează…” și se dezactivează după un tap.
 5. Confirmare simplă: număr de comandă de test, rezumat, termen de livrare, telefon.
 
 ## Ce rămâne [DE COMPLETAT DE CLIENT: …]
-- Stocul pe fiecare mărime (prototipul arată structura cu valori marcate ca exemplu).
-- Regula exactă a termenului: pe site apare „1–2 zile lucrătoare” în stoc, nu „24 h”; folosesc textul de pe site până confirmați.
-- Ora limită pentru expediere în aceeași zi și zilele libere, pentru data estimată.
-- Cota TVA folosită la calcul (pagina nu o afișează ca text).
 - Plafonul rambursului.
-- Reducerea OP de 2% și condițiile OP (nu apar pe site).
-- Plata cu cardul online și la locker (nu am găsit-o confirmată pe pagină).
-- Retur în 30 de zile: verific pagina de termeni a site-ului; dacă nu găsesc, rămâne marcat.
-- Greutatea coletului (decide tariful exact easybox/GLS).
+- Plata cu cardul la locker.
+- Stocul pe fiecare mărime (prototipul arată structura cu valori marcate ca exemplu).
+- Regula termenului de livrare; până atunci folosesc textul de pe site: „1–2 zile lucrătoare” în stoc, „maximum 7 zile lucrătoare” la comandă (nu „24 h”).
 - Valorile din tabelul de mărimi în cm și textul „Cum măsori”.
+- Greutatea coletului (decide tariful exact easybox/GLS).
+
+## Confirmate, intră ca text final
+- Retur în 30 de zile, cu formular online fără cont.
+- Reducere 2% la plata prin OP în avans, aplicată în checkout.
+- La easybox, rambursul cash nu e disponibil.
 - Lista de lockere easybox și răspunsul ANAF sunt date de test.
 Recenziile/ratingurile nu apar în prototip.
 
 ## Build static pentru GitHub Pages – răspuns sincer
-Proiectul e TanStack Start, cu ieșire pentru Cloudflare. Configurația folosită (versiunea 2.28) permite pre-randarea paginilor în HTML static, așa că un build static pare posibil, dar nu l-am rulat încă. Primul pas al implementării este o probă: build cu pre-randare, deschis dintr-un server de fișiere simplu, cu refresh și cu un subdosar de bază. Dacă proba eșuează, vă spun înainte să construiesc ecranele și propun varianta: un build separat doar de client.
+Proiectul e TanStack Start, cu ieșire pentru Cloudflare. Configurația folosită (versiunea 2.28) permite pre-randarea paginilor în HTML static, așa că un build static pare posibil, dar nu l-am rulat încă. Primul pas al implementării rămâne o probă: build cu pre-randare, deschis dintr-un server de fișiere simplu, cu refresh și cu un subdosar de bază. Dacă proba eșuează, vă spun înainte să construiesc ecranele și propun varianta: un build separat doar de client.
 
 ## Detalii tehnice
 - Rutare: un singur URL („/”) pre-randat; ecranele (produs, coș, checkout, confirmare) comutate prin hash (#/cos, #/checkout), deci refresh-ul merge pe GitHub Pages fără 404. Copie `404.html` = `index.html` ca rezervă.
@@ -75,5 +79,5 @@ Proiectul e TanStack Start, cu ieșire pentru Cloudflare. Configurația folosit�
 - Imaginile prototipului (2 poze FW65, 4 accesorii, logo) descărcate de pe safetyone.ro în `public/prototype/` ca fișiere reale, referite relativ la `base`.
 - Culorile (oklch) și Jost în `styles.css` / head-ul rădăcinii; `meta robots noindex, nofollow`; robots.txt cu Disallow.
 - Date: `src/data/fw65.ts` cu ce e listat mai sus, placeholder-ele ca text vizibil `[DE COMPLETAT DE CLIENT: …]`.
-- Logica de preț (prag după cantitate, TVA, economie, prag transport, ordonarea accesoriilor, OP −2%) în funcții separate, cu teste mici.
+- Logica de preț (prag după cantitate, alegerea setului cu/fără TVA, economie, prag transport, ordonarea accesoriilor, OP −2%) în funcții separate, cu teste mici.
 - Capturile de referință nu se salvează în proiect.
