@@ -1,0 +1,191 @@
+import { useState, type ReactNode } from "react";
+import { Check, ChevronDown, Loader2 } from "lucide-react";
+import { SHIPPING, TODO } from "@/data/fw65";
+import { formatDate, formatLei } from "@/lib/pricing";
+import { useStore, useTotals, type PayMethod, type ShipMethod } from "./store";
+import { Summary, Todo, VatToggle } from "./ui";
+
+const LOCKERS = [
+  "Easybox Exemplu Centru (date de test)",
+  "Easybox Exemplu Gară (date de test)",
+  "Easybox Exemplu Mall (date de test)",
+];
+
+function Field(props: {
+  label: string;
+  name: string;
+  autoComplete: string;
+  type?: string;
+  inputMode?: "text" | "numeric" | "tel" | "email";
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <label className="block text-sm">
+      <span className="font-medium">{props.label}</span>
+      <input
+        name={props.name}
+        type={props.type ?? "text"}
+        autoComplete={props.autoComplete}
+        {...(props.inputMode ? { inputMode: props.inputMode } : {})}
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+        className="mt-1 h-12 w-full rounded-lg border bg-background px-3 text-base outline-hidden focus:border-foreground"
+      />
+    </label>
+  );
+}
+
+function Step({ n, title, done, open, summary, onEdit, children }: { n: number; title: string; done: boolean; open: boolean; summary: string; onEdit: () => void; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border">
+      {open ? (
+        <div className="p-4">
+          <h2 className="mb-3 flex items-center gap-2 font-bold"><span className="grid h-7 w-7 place-items-center rounded-full bg-foreground text-xs text-background">{n}</span>{title}</h2>
+          {children}
+        </div>
+      ) : (
+        <button type="button" onClick={onEdit} disabled={!done} className="grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 text-left disabled:opacity-50">
+          <span className={`grid h-7 w-7 place-items-center rounded-full text-xs ${done ? "bg-success text-white" : "bg-muted"}`}>{done ? <Check className="h-4 w-4" /> : n}</span>
+          <span className="min-w-0"><span className="block font-bold">{title}</span>{done && <span className="block truncate text-xs text-muted-foreground">{summary}</span>}</span>
+          {done && <span className="text-sm font-semibold underline">Modifică</span>}
+        </button>
+      )}
+    </section>
+  );
+}
+
+export function CheckoutScreen() {
+  const { go, clear } = useStore();
+  const [step, setStep] = useState(1);
+  const [type, setType] = useState<"pf" | "pj">("pj");
+  const [f, setF] = useState({ given: "", family: "", email: "", tel: "", company: "", cui: "", regCom: "", address: "", city: "", county: "", postal: "" });
+  const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
+  const [ship, setShip] = useState<ShipMethod>("gls");
+  const [locker, setLocker] = useState<string | null>(null);
+  const [pay, setPay] = useState<PayMethod | null>(null);
+  const [openSum, setOpenSum] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const t = useTotals({ ship, ...(pay ? { pay } : {}) });
+
+  const anaf = () => setF((p) => ({ ...p, company: "Firmă Exemplu SRL (date de test)", regCom: "J00/000/2026 (date de test)", address: p.address || "Str. Exemplu nr. 1 (date de test)", city: p.city || "București", county: p.county || "București" }));
+  const shipCost = (m: ShipMethod) => (t.free ? 0 : m === "easybox" ? SHIPPING.easyboxFrom : SHIPPING.courierFrom);
+  const deliveryText = `${t.days === 2 ? "1–2" : "maximum 7"} zile lucrătoare · estimat ${formatDate(t.date)}`;
+
+  const place = () => {
+    if (busy) return;
+    setBusy(true);
+    sessionStorage.setItem("so-proto-order", JSON.stringify({ grand: t.grand, count: t.count, delivery: deliveryText }));
+    window.setTimeout(() => {
+      clear();
+      go("confirmare");
+    }, 1200);
+  };
+
+  const payOpt = (id: PayMethod, title: string, note: ReactNode, disabled = false) => (
+    <label key={id} className={`flex min-h-14 items-start gap-3 rounded-lg border p-3 ${pay === id ? "border-foreground bg-muted" : ""} ${disabled ? "opacity-60" : ""}`}>
+      <input type="radio" name="pay" className="mt-1 h-5 w-5 accent-foreground" disabled={disabled} checked={pay === id} onChange={() => setPay(id)} />
+      <span className="text-sm"><span className="block font-semibold">{title}</span><span className="block text-muted-foreground">{note}</span></span>
+    </label>
+  );
+
+  return (
+    <main className="space-y-3 px-4 pb-48 pt-3">
+      <div className="rounded-xl bg-muted">
+        <div className="flex items-center gap-2 p-2 pl-3">
+          <button type="button" onClick={() => setOpenSum((v) => !v)} aria-expanded={openSum} className="flex h-11 min-w-0 flex-1 items-center gap-1 text-left text-sm">
+            <span className="min-w-0 leading-tight"><span className="block font-bold">Total {formatLei(t.grand)}</span><span className="block">{t.count} produse</span></span><ChevronDown className={`h-4 w-4 shrink-0 ${openSum ? "rotate-180" : ""}`} />
+          </button>
+          <VatToggle />
+        </div>
+        {openSum && (
+          <div className="space-y-3 border-t p-3">
+            <ul className="space-y-1 text-sm">{t.priced.map((l) => <li key={l.id} className="flex justify-between gap-2"><span className="truncate">{l.qty} × {l.name}{l.size ? ` (${l.size})` : ""}</span></li>)}</ul>
+            <Summary t={t} />
+          </div>
+        )}
+      </div>
+
+      <Step n={1} title="Date de facturare" done={step > 1} open={step === 1} onEdit={() => setStep(1)} summary={type === "pj" ? f.company || f.cui : `${f.given} ${f.family}`}>
+        <div className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-sm font-semibold">
+          {(["pj", "pf"] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={type === v} onClick={() => setType(v)} className={`h-11 rounded-full ${type === v ? "bg-foreground text-background" : ""}`}>{v === "pj" ? "Firmă" : "Persoană fizică"}</button>
+          ))}
+        </div>
+        <p className="mb-3 text-xs text-muted-foreground">Comandă fără cont.</p>
+        <div className="space-y-3">
+          {type === "pj" && (
+            <>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+                <Field label="CUI" name="cui" autoComplete="off" value={f.cui} onChange={set("cui")} />
+                <button type="button" onClick={anaf} className="h-12 rounded-lg border-2 border-foreground px-3 text-sm font-bold">Preia date ANAF</button>
+              </div>
+              <Field label="Denumire firmă" name="organization" autoComplete="organization" value={f.company} onChange={set("company")} />
+              <Field label="Nr. Reg. Com." name="regcom" autoComplete="off" value={f.regCom} onChange={set("regCom")} />
+            </>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <Field label="Prenume" name="given-name" autoComplete="given-name" value={f.given} onChange={set("given")} />
+            <Field label="Nume" name="family-name" autoComplete="family-name" value={f.family} onChange={set("family")} />
+          </div>
+          <Field label="Email" name="email" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={set("email")} />
+          <Field label="Telefon" name="tel" type="tel" inputMode="tel" autoComplete="tel" value={f.tel} onChange={set("tel")} />
+          <Field label="Adresă" name="address" autoComplete="street-address" value={f.address} onChange={set("address")} />
+          <div className="grid grid-cols-2 gap-2">
+            <Field label="Localitate" name="city" autoComplete="address-level2" value={f.city} onChange={set("city")} />
+            <Field label="Județ" name="county" autoComplete="address-level1" value={f.county} onChange={set("county")} />
+          </div>
+          <Field label="Cod poștal" name="postal" inputMode="numeric" autoComplete="postal-code" value={f.postal} onChange={set("postal")} />
+          <button type="button" onClick={() => setStep(2)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background">Continuă</button>
+        </div>
+      </Step>
+
+      <Step n={2} title="Livrare" done={step > 2} open={step === 2} onEdit={() => setStep(2)} summary={ship === "easybox" ? locker ?? "Easybox" : `Curier GLS la ${f.address || "adresa de facturare"}`}>
+        <div className="space-y-2">
+          {(["gls", "easybox"] as const).map((m) => (
+            <label key={m} className={`flex min-h-14 items-start gap-3 rounded-lg border p-3 ${ship === m ? "border-foreground bg-muted" : ""}`}>
+              <input type="radio" name="ship" className="mt-1 h-5 w-5 accent-foreground" checked={ship === m} onChange={() => { setShip(m); if (m === "easybox" && pay === "ramburs") setPay(null); }} />
+              <span className="min-w-0 flex-1 text-sm">
+                <span className="flex justify-between font-semibold"><span>{m === "gls" ? "Curier GLS" : "Sameday Easybox"}</span><span>{shipCost(m) === 0 ? "gratuit" : `${formatLei(shipCost(m))}`}</span></span>
+                <span className="block text-muted-foreground">{deliveryText}</span>
+              </span>
+            </label>
+          ))}
+          {ship === "easybox" && (
+            <fieldset className="space-y-1 rounded-lg bg-muted p-3">
+              <legend className="text-sm font-semibold">Alege lockerul</legend>
+              {LOCKERS.map((l) => (
+                <label key={l} className="flex min-h-11 items-center gap-2 text-sm"><input type="radio" name="locker" className="h-5 w-5 accent-foreground" checked={locker === l} onChange={() => setLocker(l)} />{l}</label>
+              ))}
+              {locker && <p className="flex items-center gap-1 text-sm font-semibold text-success"><Check className="h-4 w-4" /> Locker verificat: disponibil</p>}
+            </fieldset>
+          )}
+          <p className="text-xs text-muted-foreground">Adresa scrisă la pasul 1 rămâne și se folosește pentru facturare. <Todo>{SHIPPING.weightNote}</Todo></p>
+          <button type="button" disabled={ship === "easybox" && !locker} onClick={() => setStep(3)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background disabled:opacity-40">Continuă</button>
+        </div>
+      </Step>
+
+      <Step n={3} title="Plată" done={false} open={step === 3} onEdit={() => setStep(3)} summary="">
+        <div className="space-y-2">
+          {payOpt(
+            "ramburs",
+            "Plată la livrare (ramburs)",
+            ship === "easybox" ? <>Plata la livrare nu e disponibilă la easybox. <Todo>{TODO("plata cu cardul la locker")}</Todo></> : <>Doar prin GLS. Limită: <Todo>{TODO("plafonul rambursului")}</Todo></>,
+            ship === "easybox",
+          )}
+          {payOpt("card", "Card online", "Plătești cu cardul la finalizarea comenzii")}
+          {payOpt("op", "Ordin de plată (OP) în avans – firme", "Reducere 2% la plata prin OP în avans")}
+        </div>
+      </Step>
+
+      {step === 3 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[430px] border-t bg-background p-3 shadow-[0_-8px_24px_-12px_oklch(0_0_0/0.25)]">
+          <Summary t={t} />
+          <button type="button" disabled={!pay || busy} onClick={place} className="mt-3 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground disabled:opacity-60">
+            {busy ? <><Loader2 className="h-5 w-5 animate-spin" /> Se procesează…</> : pay ? `Plasează comanda · ${formatLei(t.grand)}` : "Alege metoda de plată"}
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}

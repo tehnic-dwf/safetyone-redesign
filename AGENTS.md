@@ -32,3 +32,7 @@ use the editor.
 ## SafetyOne
 - Brand images live as lovable-assets pointers in src/assets (brand/, partners/, products/); why: keep binaries out of the repo.
 - Product catalog seed is src/data/products.json scraped from safetyone.ro; why: static data until a real catalog is decided.
+- The mobile prototype is one route (/) whose screens switch by URL hash (#/cos, #/checkout, #/confirmare); why: GitHub Pages serves static files, so refresh must never need a server route.
+- `PAGES_BASE=/<repo>/ bun run build:pages` prerenders / into dist/client with that base; unset, the normal Lovable build is untouched. Why: static hosting on GitHub Pages while the Lovable preview keeps working.
+- Prototype images are real files in public/prototype/, referenced via import.meta.env.BASE_URL; why: the GitHub Pages copy must not depend on Lovable-hosted assets.
+- Prices live in src/data/fw65.ts as separate with/without-VAT values; never derive one from a VAT rate in code. Why: the client supplies both values.

@@ -1,23 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { StoreProvider, useStore } from "@/components/proto/store";
+import { CheckoutHeader, Header } from "@/components/proto/ui";
+import { ProductScreen } from "@/components/proto/ProductScreen";
+import { CartScreen } from "@/components/proto/CartScreen";
+import { CheckoutScreen } from "@/components/proto/CheckoutScreen";
+import { ConfirmScreen } from "@/components/proto/ConfirmScreen";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "FW65 Bocanci Steelite™ Taskforce S3 HRO — SafetyOne" },
+      { name: "description", content: "Prototip mobil SafetyOne: pagină de produs, coș și finalizare comandă." },
+      { property: "og:title", content: "FW65 Bocanci Steelite™ Taskforce S3 HRO — SafetyOne" },
+      { property: "og:description", content: "Prototip mobil SafetyOne: pagină de produs, coș și finalizare comandă." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+function Screens() {
+  const { screen } = useStore();
+  return (
+    <>
+      {screen === "checkout" ? <CheckoutHeader /> : <Header />}
+      {screen === "produs" && <ProductScreen />}
+      {screen === "cos" && <CartScreen />}
+      {screen === "checkout" && <CheckoutScreen />}
+      {screen === "confirmare" && <ConfirmScreen />}
+    </>
+  );
+}
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <StoreProvider>
+      <div className="mx-auto min-h-screen max-w-[430px] bg-background shadow-xl">
+        <Screens />
+      </div>
+    </StoreProvider>
   );
 }
