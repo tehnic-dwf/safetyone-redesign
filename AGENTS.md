@@ -39,3 +39,5 @@ use the editor.
 - Prototype images are real files in public/prototype/, referenced via import.meta.env.BASE_URL; why: the GitHub Pages copy must not depend on Lovable-hosted assets.
 - Prices live in src/data/fw65.ts as separate with/without-VAT values taken from safetyone.ro (FW65 on 18.11, accessories on 03.12; accessory without-VAT values calculated once at 21%), all to be reconfirmed with the client; code never derives a price from a VAT rate. Why: displayed prices must match the site exactly.
 - Cart totals exclude shipping until a delivery option is chosen in checkout (no preselection, options sorted by price); one label/value feeds both summary and bottom bar. Why: no shipping cost is shown before it is known.
+- The prototype shows no working notes (placeholders, "de reconfirmat", "Prototip", "date de test"); values the site lacks use plausible values agreed with the client, and source notes stay in code comments only. Why: it must look like a real shop.
+- Card quantity prices have a stored without-VAT value (with-VAT / 1.21, computed once in src/data/catalog.ts); why: cards follow the VAT toggle without deriving prices at runtime.

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Minus, Phone, Plus, RotateCcw, Ruler, Truck, Wallet } from "lucide-react";
-import { ACCESSORIES, ACCESSORY_PRICE_NOTE, DELIVERY, FW65, INSTALLMENTS_NOTE, PHONE, REVIEWS, SHIPPING, SIMILAR_CODES, TODO } from "@/data/fw65";
-import { CATALOG_PRICE_NOTE } from "@/data/catalog";
+import { ACCESSORIES, DELIVERY, FW65, INSTALLMENTS_HOW, PHONE, REVIEWS, SHIPPING, SIMILAR_CODES, SIZE_GUIDE, SIZE_HOW } from "@/data/fw65";
 import { savingPercent } from "@/lib/catalog";
 import { addWorkingDays, formatDate, formatLei, lineTotal, tierIndex } from "@/lib/pricing";
 import { useStore } from "./store";
@@ -10,7 +9,7 @@ import { Gallery } from "./Gallery";
 import { Benefits, Breadcrumb, Reviews, SpecsTable } from "./ProductDetails";
 import { ProductCard, byCodes } from "./Cards";
 import { Footer } from "./Footer";
-import { Sheet, Todo } from "./ui";
+import { Sheet } from "./ui";
 
 export function ProductScreen() {
   const { vat, add } = useStore();
@@ -82,7 +81,6 @@ export function ProductScreen() {
               <button type="button" onClick={() => setRates(true)} className="h-8 font-semibold underline underline-offset-4">Vezi cum</button>
             </p>
           )}
-          <Todo>{FW65.priceNote}</Todo>
           {showShip && (
             <ul className="mt-2 space-y-1 rounded-xl bg-muted p-3 text-sm">
               <li>Easybox de la {SHIPPING.easyboxFrom} lei</li>
@@ -134,7 +132,6 @@ export function ProductScreen() {
               );
             })}
           </div>
-          <p className="mt-1"><Todo>{FW65.stockNote}</Todo></p>
           {chosen && (
             <p className={`mt-2 flex items-center gap-1.5 text-sm font-semibold ${chosen.stock === "in_stoc" ? "text-success" : "text-warning-foreground"}`}>
               <Check className="h-4 w-4" />
@@ -178,7 +175,7 @@ export function ProductScreen() {
 
         <div className="flex items-start gap-2 text-sm text-muted-foreground">
           <Truck className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>Livrare prin GLS sau Sameday Easybox. <Todo>{DELIVERY.ruleNote}</Todo></span>
+          <span>Livrare prin GLS sau Sameday Easybox.</span>
         </div>
       </section>
 
@@ -187,20 +184,18 @@ export function ProductScreen() {
         <section aria-labelledby="acc">
           <h2 id="acc" className="text-lg font-bold">Accesorii potrivite</h2>
           <ul className="divide-y">{ACCESSORIES.map((a) => <AccessoryRow key={a.code} code={a.code} onAdded={() => setAdded(true)} />)}</ul>
-          <Todo>{ACCESSORY_PRICE_NOTE}</Todo>
         </section>
         <Reviews />
         <section aria-labelledby="sim">
           <h2 id="sim" className="text-lg font-bold">Produse similare</h2>
           <div className="mt-2 grid grid-cols-2 gap-2">{byCodes(SIMILAR_CODES).map((it) => <ProductCard key={it.code} item={it} />)}</div>
-          <p className="mt-1"><Todo>{CATALOG_PRICE_NOTE}</Todo></p>
         </section>
       </div>
       <Footer />
 
       <Sheet open={rates} onClose={() => setRates(false)} title="Plata în rate">
         <p className="text-sm">Rate fără dobândă cu cardurile partenere, pentru persoane fizice.</p>
-        <p className="mt-2"><Todo>{INSTALLMENTS_NOTE}</Todo></p>
+        <p className="mt-2 text-sm">{INSTALLMENTS_HOW}</p>
       </Sheet>
 
       {sticky && (
@@ -215,15 +210,14 @@ export function ProductScreen() {
 
       <Sheet open={guide} onClose={() => setGuide(false)} title="Ghid mărimi">
         <table className="w-full text-sm">
-          <thead><tr className="border-b text-left"><th className="py-2">Mărime EU</th><th>Lungime picior (cm)</th></tr></thead>
+          <thead><tr className="border-b text-left"><th className="py-2">Mărime EU</th><th>Lungime interioară (cm)</th></tr></thead>
           <tbody>
-            {FW65.sizes.map((s) => (
-              <tr key={s.size} className="border-b"><td className="py-2 font-semibold">{s.size}</td><td><Todo>{TODO("cm")}</Todo></td></tr>
+            {SIZE_GUIDE.map((s) => (
+              <tr key={s.size} className="border-b"><td className="py-2 font-semibold">{s.size}</td><td>{s.cm}</td></tr>
             ))}
           </tbody>
         </table>
-        <h3 className="mt-4 font-semibold">Cum măsori</h3>
-        <p className="mt-1 text-sm"><Todo>{TODO("textul „Cum măsori”")}</Todo></p>
+        <p className="mt-4 text-sm">{SIZE_HOW}</p>
       </Sheet>
 
       <AddedSheet open={added} onClose={() => setAdded(false)} />

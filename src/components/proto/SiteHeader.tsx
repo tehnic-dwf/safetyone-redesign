@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { Menu, Phone, RotateCcw, Search, ShoppingCart, Truck, User, Wallet, X } from "lucide-react";
+import { Check, ChevronDown, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
 import products from "@/data/products.json";
 import { BLOG_URL, MENU, PHONE, img } from "@/data/fw65";
 import { exactCode, searchItems } from "@/lib/catalog";
 import { useStore, useTotals } from "./store";
-import { Sheet, VatToggle } from "./ui";
+import { Sheet } from "./ui";
 
 type Hit = { code: string; name: string; url: string; internal?: boolean };
 const SEARCHABLE: Hit[] = [
@@ -15,15 +15,13 @@ const SEARCHABLE: Hit[] = [
 ];
 const tel = PHONE.replace(/\s/g, "");
 
-function Badge() {
-  return <span className="rounded bg-todo px-1.5 py-0.5 text-[10px] font-bold uppercase text-todo-foreground">Prototip</span>;
-}
 
 export function SiteHeader() {
-  const { go } = useStore();
+  const { go, vat } = useStore();
   const { count } = useTotals();
   const [menu, setMenu] = useState(false);
   const [account, setAccount] = useState(false);
+  const [vatOpen, setVatOpen] = useState(false);
   return (
     <>
       <header className="sticky top-0 z-30 bg-ink text-white">
@@ -34,9 +32,10 @@ export function SiteHeader() {
           <button type="button" onClick={() => go("acasa")} aria-label="SafetyOne, acasă" className="shrink-0">
             <img src={img("logo.png")} alt="SafetyOne" width={44} height={44} className="h-11 w-11 rounded-md" />
           </button>
-          <div className="ml-auto"><VatToggle /></div>
-          <button type="button" onClick={() => setAccount(true)} aria-label="Cont" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
-            <User className="h-5 w-5" />
+          <button type="button" onClick={() => setVatOpen(true)} aria-label={`Prețuri ${vat === "fara" ? "fără TVA" : "cu TVA"}, schimbă`} className="ml-auto flex h-11 shrink-0 items-center">
+            <span className="flex h-8 items-center gap-1 rounded-full border border-white/30 px-3 text-xs font-semibold">
+              {vat === "fara" ? "fără TVA" : "cu TVA"} <ChevronDown className="h-3.5 w-3.5" />
+            </span>
           </button>
           <button type="button" onClick={() => go("cos")} aria-label={`Coș, ${count} produse`} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10">
             <ShoppingCart className="h-5 w-5" />
@@ -50,7 +49,6 @@ export function SiteHeader() {
       <GuaranteeBar />
 
       <Sheet open={menu} onClose={() => setMenu(false)} title="Meniu">
-        <p className="mb-2"><Badge /></p>
         <ul className="divide-y">
           {MENU.map((m) => (
             <li key={m.label}>
@@ -58,10 +56,14 @@ export function SiteHeader() {
             </li>
           ))}
           <li><a href={BLOG_URL} className="flex h-12 items-center font-semibold">Blog</a></li>
+          <li><button type="button" onClick={() => { setMenu(false); setAccount(true); }} className="flex h-12 w-full items-center gap-2 font-semibold"><User className="h-5 w-5" /> Contul meu</button></li>
         </ul>
       </Sheet>
       <Sheet open={account} onClose={() => setAccount(false)} title="Cont">
-        <p className="text-sm"><Badge /> Contul nu face parte din prototip. Comanda se poate plasa fără cont.</p>
+        <p className="text-sm">Poți comanda și fără cont: completezi datele o singură dată, la finalizarea comenzii.</p>
+      </Sheet>
+      <Sheet open={vatOpen} onClose={() => setVatOpen(false)} title="Cumperi pentru firmă sau pentru tine?">
+        <AudienceChoice onDone={() => setVatOpen(false)} />
       </Sheet>
     </>
   );
@@ -114,7 +116,7 @@ function SearchBox() {
       </form>
       {show && (
         <div className="absolute inset-x-3 top-12 z-40 rounded-xl border bg-background p-3 text-foreground shadow-xl">
-          <div className="mb-2 flex items-center justify-between"><Badge /><button type="button" onClick={() => setOpen(false)} className="h-9 px-2 text-sm underline">Închide</button></div>
+          <div className="mb-2 flex items-center justify-end"><button type="button" onClick={() => setOpen(false)} className="h-9 px-2 text-sm underline">Închide</button></div>
           {hits.length > 0 ? (
             <ul className="divide-y">
               {hits.map((h) => (
@@ -147,21 +149,29 @@ function SearchBox() {
 }
 
 export function GuaranteeBar() {
-  const items = [
-    { icon: RotateCcw, text: "Retur în 30 de zile" },
-    { icon: Wallet, text: "Plata la livrare" },
-    { icon: Truck, text: "Transport gratuit peste 2.000 lei + TVA" },
-    { icon: Phone, text: `${PHONE}, apel gratuit`, href: `tel:${tel}` },
-  ];
+  const items = ["Retur 30 de zile", "Plata la livrare"];
   return (
-    <ul aria-label="Garanții" className="flex gap-4 overflow-x-auto whitespace-nowrap border-b bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground [scrollbar-width:none]">
-      {items.map(({ icon: Icon, text, href }) => (
-        <li key={text} className="flex shrink-0 items-center gap-1.5">
-          <Icon className="h-4 w-4" />
-          {href ? <a href={href} className="underline-offset-2 hover:underline">{text}</a> : text}
-        </li>
+    <ul aria-label="Garanții" className="flex gap-4 overflow-x-auto whitespace-nowrap border-b bg-primary/15 px-3 py-1.5 text-xs font-semibold [scrollbar-width:none]">
+      {items.map((t) => (
+        <li key={t} className="flex shrink-0 items-center gap-1"><Check className="h-3.5 w-3.5 text-success" />{t}</li>
       ))}
+      <li className="flex shrink-0 items-center gap-1"><Check className="h-3.5 w-3.5 text-success" /><a href={`tel:${tel}`}>{PHONE} gratuit</a></li>
     </ul>
+  );
+}
+
+function AudienceChoice({ onDone }: { onDone?: () => void }) {
+  const { chooseAudience, vat } = useStore();
+  const pick = (v: "fara" | "cu") => { chooseAudience(v); onDone?.(); };
+  return (
+    <div className="grid gap-2">
+      <button type="button" aria-pressed={vat === "fara"} onClick={() => pick("fara")} className="min-h-14 rounded-xl bg-foreground px-4 text-left font-bold text-background">
+        Pentru firmă<span className="block text-xs font-normal opacity-80">Prețuri fără TVA</span>
+      </button>
+      <button type="button" aria-pressed={vat === "cu"} onClick={() => pick("cu")} className="min-h-14 rounded-xl border-2 border-foreground px-4 text-left font-bold">
+        Pentru mine<span className="block text-xs font-normal text-muted-foreground">Prețuri cu TVA</span>
+      </button>
+    </div>
   );
 }
 
@@ -170,15 +180,8 @@ export function AudienceDialog() {
   if (audienceChosen || !["acasa", "produs", "incaltaminte"].includes(screen)) return null;
   return (
     <Sheet open onClose={() => chooseAudience()} title="Cumperi pentru firmă sau pentru tine?">
-      <div className="grid gap-2">
-        <button type="button" onClick={() => chooseAudience("fara")} className="min-h-14 rounded-xl bg-foreground px-4 text-left font-bold text-background">
-          Pentru firmă<span className="block text-xs font-normal opacity-80">Prețuri fără TVA</span>
-        </button>
-        <button type="button" onClick={() => chooseAudience("cu")} className="min-h-14 rounded-xl border-2 border-foreground px-4 text-left font-bold">
-          Pentru mine<span className="block text-xs font-normal text-muted-foreground">Prețuri cu TVA</span>
-        </button>
-      </div>
-      <p className="mt-3 text-xs text-muted-foreground">Poți schimba oricând din comutatorul TVA din header.</p>
+      <AudienceChoice />
+      <p className="mt-3 text-xs text-muted-foreground">Poți schimba oricând din eticheta „fără TVA / cu TVA” de sus.</p>
     </Sheet>
   );
 }

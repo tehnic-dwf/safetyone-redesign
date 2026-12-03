@@ -70,3 +70,13 @@ describe("hash routing", () => {
     expect(hashToScreen("#/cos")).toBe("cos");
   });
 });
+
+describe("quantity price on cards", () => {
+  it("has a stored without-VAT value equal to the with-VAT value / 1.21", async () => {
+    const { FOOTWEAR } = await import("@/data/catalog");
+    const fd05 = FOOTWEAR.find((i) => i.code === "FD05")!;
+    expect(fd05.bulk.withVat).toBe(280.21);
+    expect(fd05.bulk.withoutVat).toBe(231.58);
+    for (const i of FOOTWEAR) expect(Math.abs(i.bulk.withoutVat * 1.21 - i.bulk.withVat)).toBeLessThan(0.01);
+  });
+});

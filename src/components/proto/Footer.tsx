@@ -1,6 +1,5 @@
 import { Mail, Phone } from "lucide-react";
 import { FOOTER, PHONE } from "@/data/fw65";
-import { Todo } from "./ui";
 
 export function Footer() {
   return (
@@ -12,7 +11,7 @@ export function Footer() {
           <Phone className="h-4 w-4" /> {PHONE} <span className="font-normal text-white/70">· {FOOTER.phoneNote}</span>
         </a>
         <a href={`mailto:${FOOTER.email}`} className="flex h-11 items-center gap-2 text-white"><Mail className="h-4 w-4" /> {FOOTER.email}</a>
-        <p>Program: <Todo>{FOOTER.hours}</Todo></p>
+        <p>Program: {FOOTER.hours}</p>
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-x-3">
         {FOOTER.links.map((l) => (

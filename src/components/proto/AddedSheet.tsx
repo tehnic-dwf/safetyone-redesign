@@ -1,8 +1,8 @@
 import { Check, Plus } from "lucide-react";
-import { ACCESSORIES, ACCESSORY_PRICE_NOTE } from "@/data/fw65";
+import { ACCESSORIES } from "@/data/fw65";
 import { formatLei, orderAccessories } from "@/lib/pricing";
 import { useStore, useTotals } from "./store";
-import { FreeShippingBar, Sheet, Todo } from "./ui";
+import { FreeShippingBar, Sheet } from "./ui";
 
 export function AccessoryRow({ code, compact, onAdded }: { code: string; compact?: boolean; onAdded?: () => void }) {
   const { add, vat, lines } = useStore();
@@ -50,7 +50,6 @@ export function AddedSheet({ open, onClose }: { open: boolean; onClose: () => vo
       <div className="mt-3"><FreeShippingBar /></div>
       <h3 className="mt-4 text-sm font-bold">Se potrivesc cu bocancii</h3>
       <ul className="divide-y">{picks.map((a) => <AccessoryRow key={a.code} code={a.code} compact />)}</ul>
-      <Todo>{ACCESSORY_PRICE_NOTE}</Todo>
       <div className="mt-4 grid gap-2">
         <button type="button" onClick={() => go("cos")} className="h-14 rounded-xl bg-primary font-bold text-primary-foreground">Vezi coșul</button>
         <button type="button" onClick={onClose} className="h-11 text-sm font-semibold underline underline-offset-4">Continuă cumpărăturile</button>

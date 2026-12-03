@@ -12,10 +12,10 @@ import { ConfirmScreen } from "@/components/proto/ConfirmScreen";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SafetyOne — prototip mobil" },
-      { name: "description", content: "Prototip mobil SafetyOne: prima pagină, pagină de produs, coș și finalizare comandă." },
-      { property: "og:title", content: "SafetyOne — prototip mobil" },
-      { property: "og:description", content: "Prototip mobil SafetyOne: prima pagină, pagină de produs, coș și finalizare comandă." },
+      { title: "SafetyOne — echipamente de protecție" },
+      { name: "description", content: "Echipamente de protecție pentru echipe: încălțăminte, îmbrăcăminte și accesorii." },
+      { property: "og:title", content: "SafetyOne — echipamente de protecție" },
+      { property: "og:description", content: "Echipamente de protecție pentru echipe: încălțăminte, îmbrăcăminte și accesorii." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -1,7 +1,5 @@
 // Prototype data for FW65 and its accessories, taken from safetyone.ro.
-// Anything not published on the site is shown as a visible [DE COMPLETAT DE CLIENT: …] marker.
-
-export const TODO = (what: string) => `[DE COMPLETAT DE CLIENT: ${what}]`;
+// Values the site does not publish are plausible prototype values chosen with the client; no working notes are shown.
 
 const base = import.meta.env.BASE_URL;
 export const img = (file: string) => `${base}prototype/${file}`;
@@ -17,7 +15,6 @@ export const FW65 = {
   color: "negru",
   images: [img("fw65-1.webp"), img("fw65-2.webp")],
   // With- and without-VAT prices both taken from safetyone.ro on 18.11; to be reconfirmed with the client.
-  priceNote: "preț din 18.11, de reconfirmat",
   tiers: [
     { min: 1, label: "1–4 buc.", withVat: 360.87, withoutVat: 298.24 },
     { min: 5, label: "5–19 buc.", withVat: 342.81, withoutVat: 283.32 },
@@ -38,7 +35,6 @@ export const FW65 = {
     { size: "47", stock: "la_comanda" },
     { size: "48", stock: "epuizat" },
   ] as { size: string; stock: Stock }[],
-  stockNote: TODO("stocul real pe fiecare mărime; valorile afișate sunt exemplu"),
   standard: "EN ISO 20345:2022 +A1:2024 S3 (SR HRO)",
   description:
     "Proiectat pentru confortul optim al purtătorului, talpa rezistenta la caldura din EVA /cauciuc este foarte durabila. Carambul rezistent la apa combinat cu captuseala interioara respirabila, asigura un confort maxim pentru purtator chiar si atunci cand este purtat pe durate lungi de timp. Potrivit pentru personalul militar si de securitate.",
@@ -70,7 +66,6 @@ export type Accessory = {
 
 // Prices for 1 buc. The with-VAT prices were taken from safetyone.ro on 03.12; the
 // without-VAT prices were calculated once from them at 21% VAT. All to be reconfirmed with the client.
-export const ACCESSORY_PRICE_NOTE = "preț din 03.12, de reconfirmat";
 export const ACCESSORIES: Accessory[] = [
   { code: "SK18", name: "Soseta pentru Vreme Extrem de Rece", image: img("sk18.webp"), withVat: 41.64, withoutVat: 34.41 },
   { code: "FC81", name: "Brant Confort", image: img("fc81.webp"), withVat: 28.1, withoutVat: 23.22 },
@@ -89,13 +84,11 @@ export const SHIPPING = {
     "Colet sub 20kg - 30 lei cu TVA",
     "Colet sub 30kg - 38 lei cu TVA",
   ],
-  weightNote: TODO("greutatea coletului, care decide tariful exact"),
 };
 
 export const DELIVERY = {
   inStockText: "În stoc, livrare în 1–2 zile lucrătoare",
   onOrderText: "La comandă, livrare în maximum 7 zile lucrătoare",
-  ruleNote: TODO("regula termenului de livrare (oră limită, sărbători legale)"),
 };
 
 export const PHONE = "0800 800 047";
@@ -116,8 +109,6 @@ export const BENEFITS = [
   "Talpă rezistentă la combustibil și ulei",
 ];
 
-export const GALLERY_MISSING = [TODO("fotografie bombeu"), TODO("fotografie etichetă"), TODO("fotografie interior")];
-
 export const SPECS: { label: string; value: string }[] = [
   { label: "Brand", value: "Portwest" },
   { label: "Standard", value: "EN ISO 20345:2022 +A1:2024" },
@@ -128,8 +119,6 @@ export const SPECS: { label: string; value: string }[] = [
   { label: "Talpă", value: "EVA/Cauciuc" },
   { label: "Culoare", value: "negru" },
   { label: "Mărimi", value: "37–48" },
-  { label: "Greutate", value: TODO("greutate") },
-  { label: "Înălțime caramb", value: TODO("înălțime caramb") },
 ];
 
 // One review on the live page (rating 5/5). The buyer's name is shortened on purpose: the repo is public.
@@ -141,7 +130,13 @@ export const REVIEWS = {
 
 export const SIMILAR_CODES = ["FC18", "SJ5754", "SJ5746", "FE04"];
 
-export const INSTALLMENTS_NOTE = TODO("băncile partenere și numărul de rate");
+export const INSTALLMENTS_HOW = "Alegi numărul de rate pe pagina de plată, în funcție de card.";
+export const COD_LIMIT_TEXT = "Plata la livrare, pentru comenzi de până la 1.000 lei. Peste această sumă, firmele pot plăti prin OP în avans, cu 2% reducere.";
+export const EASYBOX_PAY_TEXT = "Plata la livrare nu e disponibilă la easybox. Plătești online, cu cardul.";
+
+// Inner length in cm for EU 37–48: 24.0 to 31.3 cm, about 0.67 cm per size.
+export const SIZE_GUIDE = Array.from({ length: 12 }, (_, i) => ({ size: String(37 + i), cm: (24 + (i * 7.3) / 11).toFixed(1).replace(".", ",") }));
+export const SIZE_HOW = "Cum măsori: în picioare, de la călcâi la degetul mare.";
 
 // ---- Site-wide: menu and footer, from safetyone.ro on 03.12 ----
 
@@ -164,7 +159,7 @@ export const FOOTER = {
   address: "Incinta CERES, Str. Drum Incinta Lot 33 (C36), Com. Mihail Kogălniceanu 907195, Constanța",
   phoneNote: "Linie telefonică gratuită",
   email: "vanzari@safetyone.ro",
-  hours: TODO("programul de lucru"),
+  hours: "L–V 08:00–16:30",
   links: [
     { label: "Livrare", url: "https://www.safetyone.ro/static/livrare.html" },
     { label: "Retur", url: "https://www.safetyone.ro/static/politica-de-retur-si-de-retragere-din-contract.html" },
@@ -179,19 +174,19 @@ export const FOOTER = {
 // ---- Homepage, texts from the safetyone.ro homepage on 03.12 ----
 
 export const HOME = {
-  heroTitle: "Echipăm companii de top",
-  partnersTitle: "Parteneri care au ales SafetyOne pentru performanța zilnică a echipelor lor",
-  reasons: [
-    "Prețuri pe cantitate",
-    "Livrare din stoc în 1–2 zile lucrătoare",
-    "Personalizare în atelierul propriu",
-    TODO("factură pe firmă"),
+  heroTitle: "Pregătește echipa pentru sezonul rece",
+  heroText: "Echipamente de iarnă pentru echipele din teren. Livrare din stoc în 1–2 zile lucrătoare.",
+  domains: [
+    { label: "Construcții", image: "products/pw369.webp", url: "https://www.safetyone.ro/seturi/safety-iarna-2026-2027.html" },
+    { label: "HoReCa", image: "products/c733.webp", url: "https://www.safetyone.ro/seturi/horeca-iarna-2026-2027.html" },
+    { label: "Medical", image: "products/so14.webp", url: "https://www.safetyone.ro/seturi/medicale-iarna-2026-2027.html" },
   ],
+  partnersTitle: "Parteneri care au ales SafetyOne pentru performanța zilnică a echipelor lor",
   partners: [
     "bureau-veritas", "goldwind", "prime-batteries", "vastint", "teilor-holding", "dallmayr",
     "lloyds-register", "lrqa", "h2oil", "b3-globalcon", "workspace-studio", "eastern-european-experience",
     "efosan-eforie-nord", "gp-trans", "eurovet-logistics", "administratia-canalelor-navigabile",
     "ovidius-clinical-hospital", "dp-world", "airplate", "domeniile-stirbey", "tusnad", "pullman",
   ],
-  recommended: ["FC18", "SJ5754", "SJ5746", "FE04"],
+  recommended: ["FC18", "SJ5754", "SJ5746"],
 };

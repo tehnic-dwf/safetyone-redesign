@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
-import { CATALOG_PRICE_NOTE } from "@/data/catalog";
-import { FW65, TODO } from "@/data/fw65";
 import { PRICE_BANDS, emptyFilters, facetCounts, matches, type FilterKey, type Filters } from "@/lib/catalog";
 import { ALL_FOOTWEAR, ProductCard } from "./Cards";
 import { Footer } from "./Footer";
 import { useStore } from "./store";
-import { Sheet, Todo } from "./ui";
+import { Sheet } from "./ui";
 
 const GROUPS: { key: FilterKey; title: string; open: boolean }[] = [
   { key: "cls", title: "Clasă", open: true },
@@ -67,11 +65,9 @@ export function CategoryScreen() {
           {list.map((it) => <li key={it.code}><ProductCard item={it} className="h-full" /></li>)}
         </ul>
         {list.length === 0 && <p className="py-6 text-center text-sm">Niciun produs pentru filtrele alese.</p>}
-        <p><Todo>FW65: {FW65.priceNote}; celelalte: {CATALOG_PRICE_NOTE}</Todo></p>
       </div>
 
       <Sheet open={panel} onClose={() => setPanel(false)} title="Filtre">
-        <p className="mb-2"><Todo>Ordinea finală: {TODO("ordinea întrebărilor pe care le pune consultantul")}</Todo></p>
         {GROUPS.map((g) => {
           const counts = facetCounts(ALL_FOOTWEAR, f, g.key);
           return (

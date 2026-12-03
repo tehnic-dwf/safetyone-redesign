@@ -1,6 +1,6 @@
 // Footwear list for the prototype, read from the live product pages on safetyone.ro on 03.12.
 // withVat = 1-piece price shown on the page; withoutVat = 1-piece price in the page's product data;
-// bulk = the largest quantity tier shown on the page (with VAT only, the page shows no without-VAT tier).
+// bulk = the largest quantity tier shown on the page (with VAT only); bulkWithoutVat was calculated once from it at 21% VAT.
 // type = the site's third category level; cls = safety class as written in the product name.
 // All prices to be reconfirmed with the client.
 import { img } from "./fw65";
@@ -12,13 +12,12 @@ export type CatalogItem = {
   image: string;
   withVat: number;
   withoutVat: number;
-  bulk: { min: number; withVat: number };
+  bulk: { min: number; withVat: number; withoutVat: number };
   sizes: string[];
   type: string;
   cls: string | null;
 };
 
-export const CATALOG_PRICE_NOTE = "preț din 03.12, de reconfirmat";
 
 const raw = [
   {
@@ -30,6 +29,7 @@ const raw = [
     "withoutVat": 257.32,
     "bulkMin": 30,
     "bulkWithVat": 280.21,
+    "bulkWithoutVat": 231.58,
     "sizes": [
       "35",
       "36",
@@ -57,6 +57,7 @@ const raw = [
     "withoutVat": 306.87,
     "bulkMin": 20,
     "bulkWithVat": 334.17,
+    "bulkWithoutVat": 276.17,
     "sizes": [
       "37",
       "38",
@@ -82,6 +83,7 @@ const raw = [
     "withoutVat": 238.68,
     "bulkMin": 30,
     "bulkWithVat": 259.92,
+    "bulkWithoutVat": 214.81,
     "sizes": [
       "37",
       "38",
@@ -107,6 +109,7 @@ const raw = [
     "withoutVat": 110.83,
     "bulkMin": 30,
     "bulkWithVat": 120.68,
+    "bulkWithoutVat": 99.74,
     "sizes": [
       "36",
       "37",
@@ -135,6 +138,7 @@ const raw = [
     "withoutVat": 255.75,
     "bulkMin": 30,
     "bulkWithVat": 278.5,
+    "bulkWithoutVat": 230.17,
     "sizes": [
       "35",
       "36",
@@ -163,6 +167,7 @@ const raw = [
     "withoutVat": 183.97,
     "bulkMin": 30,
     "bulkWithVat": 200.33,
+    "bulkWithoutVat": 165.56,
     "sizes": [
       "35",
       "36",
@@ -186,6 +191,7 @@ const raw = [
     "withoutVat": 297.0,
     "bulkMin": 20,
     "bulkWithVat": 323.43,
+    "bulkWithoutVat": 267.3,
     "sizes": [
       "38",
       "39",
@@ -210,6 +216,7 @@ const raw = [
     "withoutVat": 311.02,
     "bulkMin": 20,
     "bulkWithVat": 338.69,
+    "bulkWithoutVat": 279.91,
     "sizes": [
       "35",
       "36",
@@ -240,6 +247,7 @@ const raw = [
     "withoutVat": 319.27,
     "bulkMin": 20,
     "bulkWithVat": 347.68,
+    "bulkWithoutVat": 287.34,
     "sizes": [
       "35",
       "36",
@@ -270,6 +278,7 @@ const raw = [
     "withoutVat": 117.15,
     "bulkMin": 30,
     "bulkWithVat": 127.57,
+    "bulkWithoutVat": 105.43,
     "sizes": [
       "35",
       "36",
@@ -297,6 +306,7 @@ const raw = [
     "withoutVat": 229.35,
     "bulkMin": 30,
     "bulkWithVat": 249.75,
+    "bulkWithoutVat": 206.4,
     "sizes": [
       "35",
       "36",
@@ -319,6 +329,7 @@ const raw = [
     "withoutVat": 159.22,
     "bulkMin": 30,
     "bulkWithVat": 173.38,
+    "bulkWithoutVat": 143.29,
     "sizes": [
       "35",
       "36",
@@ -346,6 +357,7 @@ const raw = [
     "withoutVat": 207.07,
     "bulkMin": 30,
     "bulkWithVat": 225.49,
+    "bulkWithoutVat": 186.36,
     "sizes": [
       "35",
       "36",
@@ -374,6 +386,7 @@ const raw = [
     "withoutVat": 167.41,
     "bulkMin": 30,
     "bulkWithVat": 182.29,
+    "bulkWithoutVat": 150.65,
     "sizes": [
       "36",
       "37",
@@ -401,6 +414,7 @@ const raw = [
     "withoutVat": 150.54,
     "bulkMin": 30,
     "bulkWithVat": 163.93,
+    "bulkWithoutVat": 135.48,
     "sizes": [
       "36",
       "37",
@@ -427,6 +441,7 @@ const raw = [
     "withoutVat": 76.72,
     "bulkMin": 30,
     "bulkWithVat": 83.53,
+    "bulkWithoutVat": 69.03,
     "sizes": [
       "35",
       "36",
@@ -454,6 +469,7 @@ const raw = [
     "withoutVat": 180.68,
     "bulkMin": 30,
     "bulkWithVat": 196.75,
+    "bulkWithoutVat": 162.6,
     "sizes": [
       "36",
       "37",
@@ -475,6 +491,7 @@ const raw = [
     "withoutVat": 146.85,
     "bulkMin": 30,
     "bulkWithVat": 159.91,
+    "bulkWithoutVat": 132.16,
     "sizes": [
       "35",
       "36",
@@ -503,6 +520,7 @@ const raw = [
     "withoutVat": 177.38,
     "bulkMin": 30,
     "bulkWithVat": 193.16,
+    "bulkWithoutVat": 159.64,
     "sizes": [
       "35",
       "36",
@@ -530,6 +548,7 @@ const raw = [
     "withoutVat": 205.42,
     "bulkMin": 10,
     "bulkWithVat": 223.69,
+    "bulkWithoutVat": 184.87,
     "sizes": [],
     "type": "Bombeuri/Overshoe",
     "cls": null
@@ -543,6 +562,7 @@ const raw = [
     "withoutVat": 141.77,
     "bulkMin": 30,
     "bulkWithVat": 154.38,
+    "bulkWithoutVat": 127.59,
     "sizes": [
       "35",
       "36",
@@ -571,6 +591,7 @@ const raw = [
     "withoutVat": 159.22,
     "bulkMin": 30,
     "bulkWithVat": 173.38,
+    "bulkWithoutVat": 143.29,
     "sizes": [
       "35/36",
       "37/38",
@@ -592,6 +613,7 @@ const raw = [
     "withoutVat": 180.68,
     "bulkMin": 30,
     "bulkWithVat": 196.75,
+    "bulkWithoutVat": 162.6,
     "sizes": [
       "39",
       "40",
@@ -615,6 +637,7 @@ const raw = [
     "withoutVat": 154.28,
     "bulkMin": 30,
     "bulkWithVat": 168.0,
+    "bulkWithoutVat": 138.84,
     "sizes": [
       "35",
       "36",
@@ -642,6 +665,7 @@ const raw = [
     "withoutVat": 147.67,
     "bulkMin": 30,
     "bulkWithVat": 160.8,
+    "bulkWithoutVat": 132.89,
     "sizes": [
       "35",
       "36",
@@ -664,6 +688,7 @@ const raw = [
     "withoutVat": 160.67,
     "bulkMin": 30,
     "bulkWithVat": 174.96,
+    "bulkWithoutVat": 144.6,
     "sizes": [
       "36",
       "37",
@@ -691,6 +716,7 @@ const raw = [
     "withoutVat": 106.42,
     "bulkMin": 30,
     "bulkWithVat": 115.88,
+    "bulkWithoutVat": 95.77,
     "sizes": [
       "35",
       "36",
@@ -717,6 +743,7 @@ const raw = [
     "withoutVat": 156.75,
     "bulkMin": 30,
     "bulkWithVat": 170.69,
+    "bulkWithoutVat": 141.07,
     "sizes": [
       "35",
       "36",
@@ -739,7 +766,7 @@ export const FOOTWEAR: CatalogItem[] = raw.map((r) => ({
   image: img(r.image),
   withVat: r.withVat,
   withoutVat: r.withoutVat,
-  bulk: { min: r.bulkMin, withVat: r.bulkWithVat },
+  bulk: { min: r.bulkMin, withVat: r.bulkWithVat, withoutVat: r.bulkWithoutVat },
   sizes: r.sizes,
   type: r.type,
   cls: r.cls,

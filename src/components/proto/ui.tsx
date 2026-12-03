@@ -38,10 +38,6 @@ export function CheckoutHeader() {
   );
 }
 
-export function Todo({ children }: { children: ReactNode }) {
-  return <span className="rounded bg-todo px-1 font-mono text-[11px] leading-tight text-todo-foreground">{children}</span>;
-}
-
 export function FreeShippingBar() {
   const { remaining, free } = useTotals();
   const pct = Math.min(100, ((2000 - remaining) / 2000) * 100);

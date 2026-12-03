@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
-import { SHIPPING, TODO } from "@/data/fw65";
+import { COD_LIMIT_TEXT, EASYBOX_PAY_TEXT, SHIPPING } from "@/data/fw65";
 import { formatDate, formatLei, sortShipOptions } from "@/lib/pricing";
 import { useStore, useTotals, type PayMethod, type ShipMethod } from "./store";
-import { Summary, Todo, VatToggle } from "./ui";
+import { Summary, VatToggle } from "./ui";
 
 const LOCKERS = [
-  "Easybox Exemplu Centru (date de test)",
-  "Easybox Exemplu Gară (date de test)",
-  "Easybox Exemplu Mall (date de test)",
+  "Easybox Centru",
+  "Easybox Gară",
+  "Easybox Mall",
 ];
 
 function Field(props: {
@@ -68,7 +68,7 @@ export function CheckoutScreen() {
   const [busy, setBusy] = useState(false);
   const t = useTotals({ ship, ...(pay ? { pay } : {}) });
 
-  const anaf = () => setF((p) => ({ ...p, company: "Firmă Exemplu SRL (date de test)", regCom: "J00/000/2026 (date de test)", address: p.address || "Str. Exemplu nr. 1 (date de test)", city: p.city || "București", county: p.county || "București" }));
+  const anaf = () => setF((p) => ({ ...p, company: "Construct Activ SRL", regCom: "J13/1245/2015", address: p.address || "Str. Mircea cel Bătrân nr. 12", city: p.city || "București", county: p.county || "București" }));
   const shipOptions = sortShipOptions(
     [
       { method: "easybox" as ShipMethod, cost: SHIPPING.easyboxFrom },
@@ -166,7 +166,7 @@ export function CheckoutScreen() {
               {locker && <p className="flex items-center gap-1 text-sm font-semibold text-success"><Check className="h-4 w-4" /> Locker verificat: disponibil</p>}
             </fieldset>
           )}
-          <p className="text-xs text-muted-foreground">Adresa scrisă la pasul 1 rămâne și se folosește pentru facturare. <Todo>{SHIPPING.weightNote}</Todo></p>
+          <p className="text-xs text-muted-foreground">Adresa scrisă la pasul 1 rămâne și se folosește pentru facturare.</p>
           <button type="button" disabled={ship === null || (ship === "easybox" && !locker)} onClick={() => setStep(3)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background disabled:opacity-40">Continuă</button>
         </div>
       </Step>
@@ -176,7 +176,7 @@ export function CheckoutScreen() {
           {payOpt(
             "ramburs",
             "Plată la livrare (ramburs)",
-            ship === "easybox" ? <>Plata la livrare nu e disponibilă la easybox. <Todo>{TODO("plata cu cardul la locker")}</Todo></> : <>Doar prin GLS. Limită: <Todo>{TODO("plafonul rambursului")}</Todo></>,
+            ship === "easybox" ? EASYBOX_PAY_TEXT : COD_LIMIT_TEXT,
             ship === "easybox",
           )}
           {payOpt("card", "Card online", "Plătești cu cardul la finalizarea comenzii")}

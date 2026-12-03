@@ -15,7 +15,7 @@ export function ConfirmScreen() {
     <main className="space-y-4 px-4 py-10 text-center">
       <CheckCircle2 className="mx-auto h-16 w-16 text-success" />
       <h1 className="text-2xl font-bold">Mulțumim, comanda a fost trimisă</h1>
-      <p className="text-sm text-muted-foreground">Comanda nr. TEST-0001 (date de test)</p>
+      <p className="text-sm text-muted-foreground">Comanda nr. SO-100245</p>
       {o && (
         <div className="rounded-xl bg-muted p-4 text-left text-sm">
           <p className="flex justify-between"><span>{o.count} produse</span><strong>{formatLei(o.grand)}</strong></p>

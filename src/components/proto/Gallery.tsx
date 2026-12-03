@@ -1,9 +1,7 @@
 import { useRef, useState } from "react";
-import { FW65, GALLERY_MISSING } from "@/data/fw65";
-import { Todo } from "./ui";
+import { FW65 } from "@/data/fw65";
 
-type Frame = { src: string } | { missing: string };
-const FRAMES: Frame[] = [...FW65.images.map((src) => ({ src })), ...GALLERY_MISSING.map((missing) => ({ missing }))];
+const FRAMES = FW65.images.map((src) => ({ src }));
 
 export function Gallery() {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,11 +16,7 @@ export function Gallery() {
       <div ref={ref} onScroll={onScroll} aria-label="Galerie foto" className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]">
         {FRAMES.map((f, n) => (
           <div key={n} className="aspect-square w-full shrink-0 snap-center" aria-roledescription="slide" aria-label={`${n + 1} din ${FRAMES.length}`}>
-            {"src" in f ? (
-              <img src={f.src} alt={n === 0 ? FW65.name : `${FW65.name}, fotografia ${n + 1}`} width={1100} height={1100} fetchPriority={n === 0 ? "high" : "auto"} loading={n === 0 ? "eager" : "lazy"} className="h-full w-full object-contain" />
-            ) : (
-              <div className="grid h-full w-full place-items-center bg-muted p-6 text-center"><Todo>{f.missing}</Todo></div>
-            )}
+            <img src={f.src} alt={n === 0 ? FW65.name : `${FW65.name}, fotografia ${n + 1}`} width={1100} height={1100} fetchPriority={n === 0 ? "high" : "auto"} loading={n === 0 ? "eager" : "lazy"} className="h-full w-full object-contain" />
           </div>
         ))}
       </div>

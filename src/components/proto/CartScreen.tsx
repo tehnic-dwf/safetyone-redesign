@@ -1,9 +1,9 @@
 import { Minus, Plus } from "lucide-react";
-import { ACCESSORIES, ACCESSORY_PRICE_NOTE, SHIPPING } from "@/data/fw65";
+import { ACCESSORIES, SHIPPING } from "@/data/fw65";
 import { formatLei, orderAccessories, totalLabel } from "@/lib/pricing";
 import { useStore, useTotals } from "./store";
 import { AccessoryRow } from "./AddedSheet";
-import { DeliveryLine, FreeShippingBar, Summary, Todo } from "./ui";
+import { DeliveryLine, FreeShippingBar, Summary } from "./ui";
 
 export function CartScreen() {
   const { vat, setQty, remove, go } = useStore();
@@ -50,7 +50,6 @@ export function CartScreen() {
       <section>
         <h2 className="font-bold">Completează comanda</h2>
         <ul className="divide-y">{orderAccessories(ACCESSORIES, t.remaining).map((a) => <AccessoryRow key={a.code} code={a.code} />)}</ul>
-        <Todo>{ACCESSORY_PRICE_NOTE}</Todo>
       </section>
 
       <section className="rounded-xl bg-muted p-4">
