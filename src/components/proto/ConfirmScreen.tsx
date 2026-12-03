@@ -23,7 +23,7 @@ export function ConfirmScreen() {
         </div>
       )}
       <p className="text-sm">Întrebări? <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="font-semibold underline">{PHONE}</a>, apel gratuit</p>
-      <button type="button" onClick={() => go("produs")} className="h-14 w-full rounded-xl bg-primary font-bold text-primary-foreground">Înapoi la magazin</button>
+      <button type="button" onClick={() => go("acasa")} className="h-14 w-full rounded-xl bg-primary font-bold text-primary-foreground">Înapoi la magazin</button>
     </main>
   );
 }

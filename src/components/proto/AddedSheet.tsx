@@ -4,7 +4,7 @@ import { formatLei, orderAccessories } from "@/lib/pricing";
 import { useStore, useTotals } from "./store";
 import { FreeShippingBar, Sheet, Todo } from "./ui";
 
-export function AccessoryRow({ code, compact }: { code: string; compact?: boolean }) {
+export function AccessoryRow({ code, compact, onAdded }: { code: string; compact?: boolean; onAdded?: () => void }) {
   const { add, vat, lines } = useStore();
   const a = ACCESSORIES.find((x) => x.code === code)!;
   const inCart = lines.some((l) => l.code === code);
@@ -17,7 +17,7 @@ export function AccessoryRow({ code, compact }: { code: string; compact?: boolea
       </div>
       <button
         type="button"
-        onClick={() => add(code, 1)}
+        onClick={() => { add(code, 1); onAdded?.(); }}
         aria-label={`Adaugă ${a.name}`}
         className="flex h-11 shrink-0 items-center gap-1 rounded-full border-2 border-foreground px-3 text-sm font-bold"
       >

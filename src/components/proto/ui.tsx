@@ -23,34 +23,6 @@ export function VatToggle() {
   );
 }
 
-export function Header() {
-  const { go } = useStore();
-  const { count } = useTotals();
-  return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-white/10 bg-ink px-3 text-white">
-      <button type="button" onClick={() => go("produs")} aria-label="SafetyOne" className="shrink-0">
-        <img src={img("logo.png")} alt="SafetyOne" width={44} height={44} className="h-11 w-11 rounded-md" />
-      </button>
-      <div className="ml-auto">
-        <VatToggle />
-      </div>
-      <button
-        type="button"
-        onClick={() => go("cos")}
-        aria-label={`Coș, ${count} produse`}
-        className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10"
-      >
-        <ShoppingCart className="h-5 w-5" />
-        {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
-            {count}
-          </span>
-        )}
-      </button>
-    </header>
-  );
-}
-
 export function CheckoutHeader() {
   const { go } = useStore();
   return (

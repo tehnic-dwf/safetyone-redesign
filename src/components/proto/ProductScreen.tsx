@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, FileText, Minus, Phone, Plus, RotateCcw, Ruler, Truck, Wallet } from "lucide-react";
-import { DELIVERY, FW65, PHONE, SHIPPING, TODO } from "@/data/fw65";
+import { Check, ChevronDown, Minus, Phone, Plus, RotateCcw, Ruler, Truck, Wallet } from "lucide-react";
+import { ACCESSORIES, ACCESSORY_PRICE_NOTE, DELIVERY, FW65, INSTALLMENTS_NOTE, PHONE, REVIEWS, SHIPPING, SIMILAR_CODES, TODO } from "@/data/fw65";
+import { CATALOG_PRICE_NOTE } from "@/data/catalog";
+import { savingPercent } from "@/lib/catalog";
 import { addWorkingDays, formatDate, formatLei, lineTotal, tierIndex } from "@/lib/pricing";
 import { useStore } from "./store";
-import { AddedSheet } from "./AddedSheet";
+import { AccessoryRow, AddedSheet } from "./AddedSheet";
+import { Gallery } from "./Gallery";
+import { Benefits, Breadcrumb, Reviews, SpecsTable } from "./ProductDetails";
+import { ProductCard, byCodes } from "./Cards";
+import { Footer } from "./Footer";
 import { Sheet, Todo } from "./ui";
 
 export function ProductScreen() {
@@ -11,7 +17,7 @@ export function ProductScreen() {
   const [qty, setQty] = useState(1);
   const [size, setSize] = useState<string | null>(null);
   const [needSize, setNeedSize] = useState(false);
-  const [photo, setPhoto] = useState(0);
+  const [rates, setRates] = useState(false);
   const [showShip, setShowShip] = useState(false);
   const [guide, setGuide] = useState(false);
   const [added, setAdded] = useState(false);
@@ -45,22 +51,18 @@ export function ProductScreen() {
 
   return (
     <main className="pb-28">
-      <div className="relative bg-white">
-        <img src={FW65.images[photo]} alt={FW65.name} width={1100} height={1100} fetchPriority="high" className="aspect-square w-full object-contain" />
-        <div className="absolute bottom-3 left-3 flex gap-2">
-          {FW65.images.map((src, i) => (
-            <button key={src} type="button" onClick={() => setPhoto(i)} aria-label={`Fotografia ${i + 1}`} className={`h-14 w-14 overflow-hidden rounded-lg border-2 bg-white ${i === photo ? "border-foreground" : "border-border"}`}>
-              <img src={src} alt="" width={56} height={56} loading="lazy" className="h-full w-full object-contain" />
-            </button>
-          ))}
-        </div>
-      </div>
+      <Gallery />
 
       <section className="space-y-4 px-4 pt-4">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground">{FW65.code} · {FW65.brand}</p>
+          <Breadcrumb />
+          <p className="mt-1 text-xs font-semibold tracking-wider text-muted-foreground">{FW65.code} · {FW65.brand}</p>
           <h1 className="text-2xl font-bold leading-tight">{FW65.name}</h1>
+          <a href="#recenzii" onClick={(e) => { e.preventDefault(); document.getElementById("recenzii")?.scrollIntoView({ behavior: "smooth" }); }} className="mt-1 flex h-8 items-center gap-1 text-sm underline underline-offset-4">
+            ★ {REVIEWS.rating}/5 · {REVIEWS.count} recenzie
+          </a>
         </div>
+        <Benefits />
 
         <div>
           <div className="flex flex-wrap items-baseline gap-x-2">
@@ -70,6 +72,16 @@ export function ProductScreen() {
               plus transport <ChevronDown className={`h-4 w-4 transition-transform ${showShip ? "rotate-180" : ""}`} />
             </button>
           </div>
+          <p className={`flex items-center gap-1.5 text-sm font-semibold ${chosen?.stock === "la_comanda" ? "text-warning-foreground" : "text-success"}`}>
+            <Truck className="h-4 w-4 shrink-0" />
+            {chosen?.stock === "la_comanda" ? DELIVERY.onOrderText : DELIVERY.inStockText}
+          </p>
+          {vat === "cu" && (
+            <p className="text-sm">
+              sau în rate fără dobândă cu cardurile partenere ·{" "}
+              <button type="button" onClick={() => setRates(true)} className="h-8 font-semibold underline underline-offset-4">Vezi cum</button>
+            </p>
+          )}
           <Todo>{FW65.priceNote}</Todo>
           {showShip && (
             <ul className="mt-2 space-y-1 rounded-xl bg-muted p-3 text-sm">
@@ -89,7 +101,7 @@ export function ProductScreen() {
               aria-pressed={i === active}
               className={`rounded-xl border-2 p-2.5 text-left transition-colors ${i === active ? "border-foreground bg-primary" : "border-border bg-background"}`}
             >
-              <span className="block text-xs font-semibold">{t.label}</span>
+              <span className="block text-xs font-semibold">{t.label}{i > 0 && <> · −{savingPercent(vat === "cu" ? FW65.tiers[0]!.withVat : FW65.tiers[0]!.withoutVat, vat === "cu" ? t.withVat : t.withoutVat)}%</>}</span>
               <span className="block text-sm font-bold">{formatLei(vat === "cu" ? t.withVat : t.withoutVat)}</span>
             </button>
           ))}
@@ -163,30 +175,33 @@ export function ProductScreen() {
           </li>
         </ul>
 
-        <details className="group rounded-xl border p-3">
-          <summary className="flex h-8 cursor-pointer list-none items-center justify-between font-semibold">
-            Fișa tehnică <ChevronDown className="h-4 w-4 group-open:rotate-180" />
-          </summary>
-          <dl className="mt-2 space-y-2 text-sm">
-            <div><dt className="font-semibold">Brand</dt><dd>{FW65.brand}</dd></div>
-            <div><dt className="font-semibold">Culoare</dt><dd>{FW65.color}</dd></div>
-            <div><dt className="font-semibold">Standarde ISO</dt><dd>{FW65.standard}</dd></div>
-            <div><dt className="font-semibold">Material caramb</dt><dd>{FW65.upper}</dd></div>
-            <div><dt className="font-semibold">Material talpă</dt><dd>{FW65.sole}</dd></div>
-            <div><dt className="font-semibold">Descriere</dt><dd>{FW65.description}</dd></div>
-            <div>
-              <dt className="font-semibold">Caracteristici</dt>
-              <dd><ul className="list-disc pl-5">{FW65.features.map((f) => <li key={f}>{f}</li>)}</ul></dd>
-            </div>
-          </dl>
-          <a href={FW65.datasheet} className="mt-3 flex h-11 items-center gap-2 text-sm font-semibold underline"><FileText className="h-4 w-4" /> Fișa tehnică PDF</a>
-        </details>
 
         <div className="flex items-start gap-2 text-sm text-muted-foreground">
           <Truck className="mt-0.5 h-4 w-4 shrink-0" />
           <span>Livrare prin GLS sau Sameday Easybox. <Todo>{DELIVERY.ruleNote}</Todo></span>
         </div>
       </section>
+
+      <div className="mt-8 space-y-8 px-4">
+        <SpecsTable />
+        <section aria-labelledby="acc">
+          <h2 id="acc" className="text-lg font-bold">Accesorii potrivite</h2>
+          <ul className="divide-y">{ACCESSORIES.map((a) => <AccessoryRow key={a.code} code={a.code} onAdded={() => setAdded(true)} />)}</ul>
+          <Todo>{ACCESSORY_PRICE_NOTE}</Todo>
+        </section>
+        <Reviews />
+        <section aria-labelledby="sim">
+          <h2 id="sim" className="text-lg font-bold">Produse similare</h2>
+          <div className="mt-2 grid grid-cols-2 gap-2">{byCodes(SIMILAR_CODES).map((it) => <ProductCard key={it.code} item={it} />)}</div>
+          <p className="mt-1"><Todo>{CATALOG_PRICE_NOTE}</Todo></p>
+        </section>
+      </div>
+      <Footer />
+
+      <Sheet open={rates} onClose={() => setRates(false)} title="Plata în rate">
+        <p className="text-sm">Rate fără dobândă cu cardurile partenere, pentru persoane fizice.</p>
+        <p className="mt-2"><Todo>{INSTALLMENTS_NOTE}</Todo></p>
+      </Sheet>
 
       {sticky && (
         <div className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[430px] items-center gap-3 border-t bg-background/95 p-3 backdrop-blur animate-in slide-in-from-bottom">

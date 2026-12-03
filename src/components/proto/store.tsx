@@ -10,7 +10,8 @@ import {
   type VatMode,
 } from "@/lib/pricing";
 
-export type Screen = "produs" | "cos" | "checkout" | "confirmare";
+import { hashToScreen, screenToHash, type Screen } from "@/lib/catalog";
+export type { Screen };
 
 export type CartLine = { id: string; code: string; size?: string; qty: number };
 
@@ -24,28 +25,34 @@ type Store = {
   clear: () => void;
   screen: Screen;
   go: (s: Screen) => void;
+  /** True once the visitor answered (or closed) the first-visit question in this session. */
+  audienceChosen: boolean;
+  chooseAudience: (vat?: VatMode) => void;
+  query: string;
+  setQuery: (q: string) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
 const KEY = "so-proto";
 
-const hashToScreen = (h: string): Screen =>
-  h === "#/cos" ? "cos" : h === "#/checkout" ? "checkout" : h === "#/confirmare" ? "confirmare" : "produs";
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [vat, setVat] = useState<VatMode>("fara");
   const [lines, setLines] = useState<CartLine[]>([]);
-  const [screen, setScreen] = useState<Screen>("produs");
+  const [screen, setScreen] = useState<Screen>("acasa");
+  const [audienceChosen, setAudienceChosen] = useState(true);
+  const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(KEY);
       if (raw) {
-        const s = JSON.parse(raw) as { vat?: VatMode; lines?: CartLine[] };
+        const s = JSON.parse(raw) as { vat?: VatMode; lines?: CartLine[]; audience?: boolean };
         if (s.vat) setVat(s.vat);
         if (s.lines) setLines(s.lines);
-      }
+        setAudienceChosen(!!s.audience);
+      } else setAudienceChosen(false);
     } catch {
       /* ignore */
     }
@@ -60,8 +67,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (ready) sessionStorage.setItem(KEY, JSON.stringify({ vat, lines }));
-  }, [vat, lines, ready]);
+    if (ready) sessionStorage.setItem(KEY, JSON.stringify({ vat, lines, audience: audienceChosen }));
+  }, [vat, lines, audienceChosen, ready]);
 
   const add = useCallback((code: string, qty: number, size?: string) => {
     setLines((prev) => {
@@ -79,12 +86,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const remove = useCallback((id: string) => setLines((prev) => prev.filter((l) => l.id !== id)), []);
   const clear = useCallback(() => setLines([]), []);
   const go = useCallback((s: Screen) => {
-    window.location.hash = s === "produs" ? "#/" : `#/${s}`;
+    window.location.hash = screenToHash(s);
+  }, []);
+  const chooseAudience = useCallback((v?: VatMode) => {
+    if (v) setVat(v);
+    setAudienceChosen(true);
   }, []);
 
   const value = useMemo(
-    () => ({ vat, setVat, lines, add, setQty, remove, clear, screen, go }),
-    [vat, lines, add, setQty, remove, clear, screen, go],
+    () => ({ vat, setVat, lines, add, setQty, remove, clear, screen, go, audienceChosen, chooseAudience, query, setQuery }),
+    [vat, lines, add, setQty, remove, clear, screen, go, audienceChosen, chooseAudience, query],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -100,3 +100,98 @@ export const DELIVERY = {
 
 export const PHONE = "0800 800 047";
 export const OP_DISCOUNT = 0.02;
+
+// ---- Product page extras, read from the live FW65 page on safetyone.ro on 03.12 ----
+
+export const BREADCRUMB = [
+  { label: "Încălțăminte", url: "https://www.safetyone.ro/incaltaminte.html" },
+  { label: "Încălțăminte Safety", url: "https://www.safetyone.ro/produse/incaltaminte-safety" },
+  { label: "Bocanci protecție", url: "https://www.safetyone.ro/produse/incaltaminte-safety/bocanci-protectie" },
+];
+
+export const BENEFITS = [
+  "Clasa S3 SR HRO",
+  "Bombeu și lamelă din oțel",
+  "Talpă rezistentă la căldură 300°C",
+  "Talpă rezistentă la combustibil și ulei",
+];
+
+export const GALLERY_MISSING = [TODO("fotografie bombeu"), TODO("fotografie etichetă"), TODO("fotografie interior")];
+
+export const SPECS: { label: string; value: string }[] = [
+  { label: "Brand", value: "Portwest" },
+  { label: "Standard", value: "EN ISO 20345:2022 +A1:2024" },
+  { label: "Clasă", value: "S3 SR HRO" },
+  { label: "Bombeu", value: "oțel" },
+  { label: "Lamelă (talpă intermediară)", value: "oțel" },
+  { label: "Material caramb", value: "piele spaltuita/1200D Oxford" },
+  { label: "Talpă", value: "EVA/Cauciuc" },
+  { label: "Culoare", value: "negru" },
+  { label: "Mărimi", value: "37–48" },
+  { label: "Greutate", value: TODO("greutate") },
+  { label: "Înălțime caramb", value: TODO("înălțime caramb") },
+];
+
+// One review on the live page (rating 5/5). The buyer's name is shortened on purpose: the repo is public.
+export const REVIEWS = {
+  rating: 5,
+  count: 1,
+  items: [{ author: "Sorin U.", date: "15.08.2024", verified: true, rating: 5, text: "Sunt exact ca în poze" }],
+};
+
+export const SIMILAR_CODES = ["FC18", "SJ5754", "SJ5746", "FE04"];
+
+export const INSTALLMENTS_NOTE = TODO("băncile partenere și numărul de rate");
+
+// ---- Site-wide: menu and footer, from safetyone.ro on 03.12 ----
+
+export const MENU = [
+  { label: "Îmbrăcăminte", url: "https://www.safetyone.ro/imbracaminte.html", image: "cat/imbracaminte.webp" },
+  { label: "Încălțăminte", url: "#/incaltaminte", image: "fw65-1.webp" },
+  { label: "Protecție personală", url: "https://www.safetyone.ro/protectie-personala.html", image: "cat/protectie-personala.webp" },
+  { label: "Tehnice", url: "https://www.safetyone.ro/tehnice.html", image: "cat/tehnice.webp" },
+  { label: "Producție proprie", url: "https://www.safetyone.ro/productie-proprie.html", image: null },
+  { label: "Personalizări", url: "https://www.safetyone.ro/static/broderie-imprimerie.html", image: "cat/personalizari.webp" },
+  { label: "Outlet", url: "https://www.safetyone.ro/sale.html", image: null },
+] as { label: string; url: string; image: string | null }[];
+export const BLOG_URL = "https://www.safetyone.ro/blog";
+
+export const FOOTER = {
+  company: "Safety One Pro",
+  badge: "Portwest Gold Distributor",
+  regCom: "J2012002075137",
+  cui: "30701214",
+  address: "Incinta CERES, Str. Drum Incinta Lot 33 (C36), Com. Mihail Kogălniceanu 907195, Constanța",
+  phoneNote: "Linie telefonică gratuită",
+  email: "vanzari@safetyone.ro",
+  hours: TODO("programul de lucru"),
+  links: [
+    { label: "Livrare", url: "https://www.safetyone.ro/static/livrare.html" },
+    { label: "Retur", url: "https://www.safetyone.ro/static/politica-de-retur-si-de-retragere-din-contract.html" },
+    { label: "Termeni și condiții", url: "https://www.safetyone.ro/static/termeni-conditii.html" },
+    { label: "Confidențialitate", url: "https://www.safetyone.ro/static/confidentialitate.html" },
+    { label: "ANPC", url: "http://www.anpc.ro/" },
+    { label: "ANPC SAL", url: "https://anpc.ro/ce-este-sal/" },
+    { label: "Blog", url: "https://www.safetyone.ro/blog" },
+  ],
+};
+
+// ---- Homepage, texts from the safetyone.ro homepage on 03.12 ----
+
+export const HOME = {
+  heroTitle: "Echipăm companii de top",
+  partnersTitle: "Parteneri care au ales SafetyOne pentru performanța zilnică a echipelor lor",
+  reasons: [
+    "Prețuri pe cantitate",
+    "Livrare din stoc în 1–2 zile lucrătoare",
+    "Personalizare în atelierul propriu",
+    TODO("factură pe firmă"),
+  ],
+  partners: [
+    "bureau-veritas", "goldwind", "prime-batteries", "vastint", "teilor-holding", "dallmayr",
+    "lloyds-register", "lrqa", "h2oil", "b3-globalcon", "workspace-studio", "eastern-european-experience",
+    "efosan-eforie-nord", "gp-trans", "eurovet-logistics", "administratia-canalelor-navigabile",
+    "ovidius-clinical-hospital", "dp-world", "airplate", "domeniile-stirbey", "tusnad", "pullman",
+  ],
+  recommended: ["FC18", "SJ5754", "SJ5746", "FE04"],
+};
