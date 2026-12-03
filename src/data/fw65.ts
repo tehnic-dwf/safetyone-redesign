@@ -176,11 +176,21 @@ export const FOOTER = {
 export const HOME = {
   heroTitle: "Pregătește echipa pentru sezonul rece",
   heroText: "Echipamente de iarnă pentru echipele din teren. Livrare din stoc în 1–2 zile lucrătoare.",
-  domains: [
-    { label: "Construcții", image: "products/pw369.webp", url: "https://www.safetyone.ro/seturi/safety-iarna-2026-2027.html" },
-    { label: "HoReCa", image: "products/c733.webp", url: "https://www.safetyone.ro/seturi/horeca-iarna-2026-2027.html" },
-    { label: "Medical", image: "products/so14.webp", url: "https://www.safetyone.ro/seturi/medicale-iarna-2026-2027.html" },
+  // Category cards: big photo + small products, real items from products.json.
+  categories: [
+    { label: "Încălțăminte de protecție", url: "#/incaltaminte", big: "fw65-1.webp", small: ["FC18", "SJ5754", "FE04"] },
+    { label: "Medical: halate și costume", url: "https://www.safetyone.ro/seturi/medicale-iarna-2026-2027.html", big: "cat-products/so14.webp", small: ["SO13"] },
+    { label: "HoReCa: tunici și șorțuri", url: "https://www.safetyone.ro/seturi/horeca-iarna-2026-2027.html", big: "cat-products/c733.webp", small: ["S903", "C070", "2208"] },
+    { label: "Îmbrăcăminte de iarnă", url: "https://www.safetyone.ro/seturi/safety-iarna-2026-2027.html", big: "cat-products/pw369.webp", small: ["T400", "ES466", "S463"] },
+    { label: "Mănuși de protecție", url: "https://www.safetyone.ro/produse/manusi-de-protectie", big: "cat-products/a146.webp", small: ["A080", "GL14"] },
   ],
+  chips: [
+    { label: "Veste reflectorizante", url: "https://www.safetyone.ro/rezultate?keyword=vesta%20reflectorizanta" },
+    { label: "Protecție personală", url: "https://www.safetyone.ro/protectie-personala.html" },
+    { label: "Personalizare", url: "https://www.safetyone.ro/static/broderie-imprimerie.html" },
+    { label: "Outlet", url: "https://www.safetyone.ro/sale.html" },
+  ],
+  topPartners: ["bureau-veritas", "dp-world", "lloyds-register", "pullman", "dallmayr", "teilor-holding"],
   partnersTitle: "Parteneri care au ales SafetyOne pentru performanța zilnică a echipelor lor",
   partners: [
     "bureau-veritas", "goldwind", "prime-batteries", "vastint", "teilor-holding", "dallmayr",

@@ -41,3 +41,4 @@ use the editor.
 - Cart totals exclude shipping until a delivery option is chosen in checkout (no preselection, options sorted by price); one label/value feeds both summary and bottom bar. Why: no shipping cost is shown before it is known.
 - The prototype shows no working notes (placeholders, "de reconfirmat", "Prototip", "date de test"); values the site lacks use plausible values agreed with the client, and source notes stay in code comments only. Why: it must look like a real shop.
 - Card quantity prices have a stored without-VAT value (with-VAT / 1.21, computed once in src/data/catalog.ts); why: cards follow the VAT toggle without deriving prices at runtime.
+- Client logos on the homepage use dark copies in public/prototype/partners-dark/ (#A6A6A6 → #1F2937, white stroke removed); category card photos in public/prototype/cat-products/; why: the site originals are too light to read on phones.
