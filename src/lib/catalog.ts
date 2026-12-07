@@ -66,7 +66,7 @@ export function facetCounts(items: readonly Filterable[], f: Filters, key: Filte
 }
 
 /** Saving of a tier versus the 1-piece price, from the displayed prices, whole percent. */
-export const savingPercent = (base: number, unit: number) => Math.round((1 - unit / base) * 100);
+export { savingPercent } from "@/lib/commerce/price";
 
 export type Screen = "acasa" | "produs" | "incaltaminte" | "cos" | "checkout" | "confirmare";
 const HASH: Record<Screen, string> = {

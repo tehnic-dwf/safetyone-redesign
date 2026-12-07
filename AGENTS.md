@@ -45,3 +45,6 @@ use the editor.
 - All commercial calculations (tiers, VAT, shipping, COD, OP, delivery terms) go through src/lib/commerce (computeOrder); screens never compute prices themselves. Why: one total on every screen.
 - Every commercial value or rule lives in src/lib/commerce/config.ts, commented as reference (read on the site) or demo (unconfirmed). Why: SafetyOne changes them in one place.
 - VAT display preference (localStorage so-proto-vat, default with VAT) is separate from the buyer type chosen in checkout. Why: display must never change invoicing.
+- Tier scope is COMMERCE.tierScope: MODEL_AGGREGATED or SKU_INDIVIDUAL; why: SafetyOne has not chosen the rule.
+- COMMERCE_RULES.md documents every commercial value with source and status; update it with config.ts. Why: one readable reference for the client.
+- Products without stock data show a neutral availability text, never a lead time; why: no invented commercial data.

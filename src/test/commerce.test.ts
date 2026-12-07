@@ -29,8 +29,8 @@ describe("commerce rules", () => {
   });
   it("5. sizes count together with the model rule, apart with the sku rule", () => {
     const lines = [fw("42", 3), fw("43", 2)];
-    expect(order(lines, { scope: "model" }).productsWithout).toBe(1416.6);
-    expect(order(lines, { scope: "sku" }).productsWithout).toBe(1491.2);
+    expect(order(lines, { scope: "MODEL_AGGREGATED" }).productsWithout).toBe(1416.6);
+    expect(order(lines, { scope: "SKU_INDIVIDUAL" }).productsWithout).toBe(1491.2);
   });
   it("6. free shipping from 2.000 lei without VAT", () => {
     expect(order([fw("42", 6)], { ship: "gls" }).shipping).toBe(22);
@@ -81,5 +81,50 @@ describe("same FW65 price on every screen", () => {
       expect(card).toBe(pdp);
       expect(vat === "cu" ? o.unitWith : o.unitWithout).toBe(pdp);
     }
+  });
+});
+
+describe("tier scope: 3 × 42 + 2 × 43", () => {
+  const lines = [fw("42", 3), fw("43", 2)];
+  it("MODEL_AGGREGATED: 5 pairs reach the 5–19 tier on both sizes", () => {
+    const t = order(lines, { scope: "MODEL_AGGREGATED" });
+    expect(t.lines.map((l) => l.unitWith)).toEqual([342.81, 342.81]);
+    expect(t.productsWith).toBe(1714.05);
+  });
+  it("SKU_INDIVIDUAL: each size stays under 5, 1-piece price", () => {
+    const t = order(lines, { scope: "SKU_INDIVIDUAL" });
+    expect(t.lines.map((l) => l.unitWith)).toEqual([360.87, 360.87]);
+    expect(t.productsWith).toBe(1804.35);
+  });
+});
+
+describe("thresholds: just below, at, just above", async () => {
+  const { tierIndex, payOptions, shipOptions, installmentsEligible, round2 } = await import("@/lib/commerce");
+  it("quantity tiers 5 and 20", () => {
+    expect([4, 5, 6, 19, 20, 21].map((q) => tierIndex(FW65.tiers, q))).toEqual([0, 1, 1, 1, 2, 2]);
+  });
+  it("COD limit 1.000 lei (amount before fee)", () => {
+    const cod = (a: number) => payOptions({ amountBeforeFee: a, locker: false, buyer: "pf" })[0]!.available;
+    expect([999.99, 1000, 1000.01].map(cod)).toEqual([true, true, false]);
+  });
+  it("free shipping from 2.000 lei without VAT", () => {
+    const free = (p: number) => shipOptions(p, 1).every((o) => o.cost === 0);
+    expect([1999.99, 2000, 2000.01].map(free)).toEqual([false, true, true]);
+  });
+  it("locker capacity 10 pieces", () => {
+    const ok = (n: number) => shipOptions(100, n).find((o) => o.id === "easybox")!.available;
+    expect([9, 10, 11].map(ok)).toEqual([true, true, false]);
+  });
+  it("installments from 300 lei with VAT", () => {
+    expect([299.99, 300, 300.01].map(installmentsEligible)).toEqual([false, true, true]);
+  });
+  it("rounding is half-up at 2 decimals", () => {
+    expect(round2(1.005)).toBe(1.01);
+    expect(round2(342.81 * 3)).toBe(1028.43);
+  });
+  it("VAT = with-VAT total minus without-VAT total, same on every screen", () => {
+    const t = order([fw("42", 3), fw("43", 2)], { ship: "gls" });
+    expect(t.vatAmount).toBe(round2(t.productsWith - t.productsWithout));
+    expect(t.grand).toBe(1736.05);
   });
 });

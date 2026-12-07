@@ -3,7 +3,12 @@ import type { TierScope } from "./config";
 export type VatMode = "fara" | "cu";
 export type PriceTier = { min: number; label: string; withVat: number; withoutVat: number };
 
-export const round2 = (n: number) => Math.round(n * 100) / 100;
+/**
+ * Rounding rule (see COMMERCE_RULES.md): every amount is rounded half-up to 2 decimals
+ * once per cart line (unit × qty) and once per total. VAT is never derived from a rate:
+ * it is the difference between the stored with-VAT and without-VAT totals.
+ */
+export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 export function tierIndex(tiers: readonly PriceTier[], qty: number): number {
   let idx = 0;
@@ -34,7 +39,7 @@ export function lineTotal(tiers: readonly PriceTier[], qty: number, vat: VatMode
 
 /** Quantity that decides the tier for one cart line. */
 export function tierQuantity(lines: readonly { id: string; code: string; qty: number }[], line: { id: string; code: string; qty: number }, scope: TierScope) {
-  if (scope === "sku") return line.qty;
+  if (scope === "SKU_INDIVIDUAL") return line.qty;
   return lines.filter((l) => l.code === line.code).reduce((s, l) => s + l.qty, 0);
 }
 

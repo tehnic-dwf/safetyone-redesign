@@ -2,14 +2,14 @@
 // safetyone.ro and still need confirmation from SafetyOne; values marked "demo" are
 // placeholders until SafetyOne gives the real rule. Nothing here is shown as a note in the UI.
 
-/** "model": the quantity tier counts every size of the same product together; "sku": each size on its own. */
-export type TierScope = "model" | "sku";
+/** MODEL_AGGREGATED: the quantity tier counts every size of the same product together; SKU_INDIVIDUAL: each size (SKU) on its own. */
+export type TierScope = "MODEL_AGGREGATED" | "SKU_INDIVIDUAL";
 
 export type LeadTime = { min?: number; max: number };
 
 export const COMMERCE = {
   /** demo: final rule to be confirmed by SafetyOne. */
-  tierScope: "model" as TierScope,
+  tierScope: "MODEL_AGGREGATED" as TierScope,
   /** reference: free shipping from 2.000 lei without VAT (products after discounts). */
   freeShippingFromWithoutVat: 2000,
   /** reference ("1–2 zile lucrătoare" in stock, "maximum 7" on order); not validated. */

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { BLOG_URL, FW65, HOME, img } from "@/data/fw65";
 import { formatLei } from "@/lib/pricing";
-import { cardPrice, COMMERCE, leadDaysText, savingPercent } from "@/lib/commerce";
+import { cardPrice, savingPercent } from "@/lib/commerce";
 import { FW65_ITEM, byCodes, type CardItem } from "./Cards";
 import { Footer } from "./Footer";
 import { useStore } from "./store";
@@ -71,7 +71,7 @@ function TopCard({ item }: { item: CardItem }) {
       <p className="mt-2 text-[11px] font-semibold tracking-wider text-muted-foreground">{item.code}{item.cls ? ` · ${item.cls}` : ""}</p>
       <p className="line-clamp-2 min-h-10 text-sm font-bold leading-snug">{item.name}</p>
       <p className="mt-1 text-lg font-extrabold leading-tight">{formatLei(cardPrice(item, vat).unit)} <span className="text-xs font-normal text-muted-foreground">/buc.</span></p>
-      <p className="text-xs font-semibold text-success">{item.internal ? `de la ${FW65.tiers[1]!.min} buc. −${savingPercent(FW65.tiers[0]!.withoutVat, FW65.tiers[1]!.withoutVat)}%` : `în stoc · ${leadDaysText(COMMERCE.lead.inStock).replace(" lucrătoare", "")}`}</p>
+      <p className="text-xs font-semibold text-success"><span className={item.internal ? "" : "text-muted-foreground"}>{item.internal ? `de la ${FW65.tiers[1]!.min} buc. −${savingPercent(FW65.tiers[0]!.withoutVat, FW65.tiers[1]!.withoutVat)}%` : "Vezi disponibilitatea"}</span></p>
     </>
   );
   const cls = "block h-full w-full rounded-xl border p-2 text-left";

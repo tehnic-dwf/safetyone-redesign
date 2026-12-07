@@ -1,9 +1,10 @@
+import { round2 } from "./price";
 import { COMMERCE, type ShipMethod } from "./config";
 
 export type ShipOption = { id: ShipMethod; label: string; locker: boolean; cost: number; available: boolean; reason?: string };
 
 export function remainingToFree(productsWithout: number) {
-  return Math.max(0, Math.round((COMMERCE.freeShippingFromWithoutVat - productsWithout) * 100) / 100);
+  return Math.max(0, round2(COMMERCE.freeShippingFromWithoutVat - productsWithout));
 }
 
 /** Every delivery option with its cost and eligibility, cheapest first. */

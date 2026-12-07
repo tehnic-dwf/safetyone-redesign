@@ -33,8 +33,8 @@ export function ProductScreen() {
     return () => io.disconnect();
   }, []);
 
-  // With the "model" rule, pieces of FW65 already in the cart count toward the tier.
-  const inCart = COMMERCE.tierScope === "model" ? lines.filter((l) => l.code === FW65.code).reduce((n, l) => n + l.qty, 0) : 0;
+  // With the MODEL_AGGREGATED rule, pieces of FW65 already in the cart count toward the tier.
+  const inCart = COMMERCE.tierScope === "MODEL_AGGREGATED" ? lines.filter((l) => l.code === FW65.code).reduce((n, l) => n + l.qty, 0) : 0;
   const tierQty = qty + inCart;
   const { unit, total, saving } = linePrice(FW65.tiers, qty, vat, tierQty);
   const active = tierIndex(FW65.tiers, tierQty);
