@@ -112,3 +112,19 @@ Câte o secțiune pentru fiecare funcționalitate:
 - Doar încălțămintea are prețuri complete.
 - ESD, sezon, material și stoc lipsesc din date, deci nu apar ca filtre.
 - Căutările populare sunt demonstrative.
+
+## Completări aprobate
+1. **Filtre demonstrative în panou:** ESD, Sezon, Material, Brand, Culoare, Disponibilitate, adaptate fiecărei categorii.
+   - Culoarea și mărimea funcționează pe datele reale.
+   - Celelalte apar într-un grup marcat vizual ca exemplu de structură, inactiv. Nu atribui niciunui produs real ESD, sezon sau material.
+   - Totul e documentat în DEVELOPER_HANDOFF.md.
+2. **Două căutări complexe demonstrative,** cu etichete de atribute deasupra rezultatelor (de exemplu „Bocanci · S3 · Mărimea 42”), fiecare cu „×”:
+   - „bocanci S3 42”: tip, clasă exactă și mărime;
+   - „tunică bucătar albă”: tip, domeniu și culoare.
+3. **Calitatea vizuală este prioritară:** ierarhie, spațiere, contrast, proporții de imagine, tipografie unitară și densitate potrivită pe mobil.
+4. **Capturi la final:**
+   - homepage: primul ecran, categoriile și blocul B2B;
+   - autocomplete: fără termen și cu „bocanci”;
+   - pagina de rezultate și pagina fără rezultate;
+   - PLP: primul ecran, panoul de filtre și lista cu filtre active;
+   - meniul cu subcategorii.
