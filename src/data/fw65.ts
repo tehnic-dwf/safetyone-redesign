@@ -176,9 +176,9 @@ export const HOME = {
   ],
   customUrl: "https://www.safetyone.ro/static/broderie-imprimerie.html",
   more: [
-    { title: "Ofertă personalizată", text: "Spune-ne de ce ai nevoie", image: "home/cere-oferta.webp", url: "https://www.safetyone.ro/static/oferta-personalizata.html" },
-    { title: "Echipament pentru doamne", text: "Creat de femei, pentru femei", image: "home/dama-mobil.webp", url: "https://www.safetyone.ro/rezultate?keyword=dama" },
-    { title: "Revânzători", text: "Parteneriate durabile", image: "home/reseller-v2.webp", url: "https://www.safetyone.ro/static/revanzatori.html" },
+    { title: "Ofertă personalizată", text: "Spune-ne de ce ai nevoie", cta: "Solicită ofertă", image: "home/cere-oferta.webp", url: "https://www.safetyone.ro/static/oferta-personalizata.html" },
+    { title: "Echipament pentru doamne", text: "Creat de femei, pentru femei", cta: "Descoperă gama", image: "home/dama-mobil.webp", url: "https://www.safetyone.ro/rezultate?keyword=dama" },
+    { title: "Revânzători", text: "Parteneriate durabile", cta: "Devino partener", image: "home/reseller-v2.webp", url: "https://www.safetyone.ro/static/revanzatori.html" },
   ],
   ranges: [
     { name: "Dynamic", image: "home/dynamic.webp", url: "https://www.safetyone.ro/seturi/dynamic-4x-stretch.html" },

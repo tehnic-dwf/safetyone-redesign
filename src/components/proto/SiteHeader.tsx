@@ -1,27 +1,32 @@
-import { useState, type FormEvent } from "react";
-import { Check, ChevronDown, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
-import products from "@/data/products.json";
-import { BLOG_URL, MENU, PHONE, img } from "@/data/fw65";
-import { exactCode, searchItems } from "@/lib/catalog";
+import { useEffect, useState } from "react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, FileText, Menu, Phone, ShoppingCart, User } from "lucide-react";
+import { BLOG_URL, FW65, MENU, PHONE, img } from "@/data/fw65";
+import { ALL_FOOTWEAR } from "./Cards";
+import { labelOf } from "./CategoryScreen";
+import { SearchBox } from "./SearchPanel";
 import { useStore, useTotals } from "./store";
 import { Sheet } from "./ui";
+import { useOverlayBack } from "./useOverlayBack";
 
-type Hit = { code: string; name: string; url: string; internal?: boolean };
-const SEARCHABLE: Hit[] = [
-  { code: "FW65", name: "Bocanci Steelite™ Taskforce S3 HRO", url: "#/produs/fw65", internal: true },
-  ...(products as { code: string; name: string; sourceUrl: string }[])
-    .filter((p) => p.code !== "FW65")
-    .map((p) => ({ code: p.code, name: p.name, url: p.sourceUrl })),
-];
 const tel = PHONE.replace(/\s/g, "");
-
+/** Footwear subcategories: the site's third category level, with the number of products in the prototype list. */
+const FOOTWEAR_TYPES = [...new Set(ALL_FOOTWEAR.map((i) => i.type))]
+  .map((t) => ({ type: t, n: ALL_FOOTWEAR.filter((i) => i.type === t).length }))
+  .sort((a, b) => b.n - a.n);
 
 export function SiteHeader() {
-  const { go, vat } = useStore();
+  const { go, vat, hash } = useStore();
   const { count } = useTotals();
   const [menu, setMenu] = useState(false);
+  const [level, setLevel] = useState<string | null>(null);
   const [account, setAccount] = useState(false);
   const [vatOpen, setVatOpen] = useState(false);
+  const closeMenu = () => { setMenu(false); setLevel(null); };
+  useOverlayBack(menu, closeMenu);
+  // Links inside the menu change the hash; the menu closes after that, so Back history stays right.
+  useEffect(() => closeMenu(), [hash]);
+  useOverlayBack(account, () => setAccount(false));
+  useOverlayBack(vatOpen, () => setVatOpen(false));
   return (
     <>
       <header className="sticky top-0 z-30 bg-ink text-white">
@@ -51,16 +56,53 @@ export function SiteHeader() {
       </header>
       <GuaranteeBar />
 
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Meniu">
-        <ul className="divide-y">
-          {MENU.map((m) => (
-            <li key={m.label}>
-              <a href={m.url} onClick={() => setMenu(false)} className="flex h-12 items-center font-semibold">{m.label}</a>
-            </li>
-          ))}
-          <li><a href={BLOG_URL} className="flex h-12 items-center font-semibold">Blog</a></li>
-          <li><button type="button" onClick={() => { setMenu(false); setAccount(true); }} className="flex h-12 w-full items-center gap-2 font-semibold"><User className="h-5 w-5" /> Contul meu</button></li>
-        </ul>
+      <Sheet open={menu} onClose={closeMenu} title={level ?? "Meniu"}>
+        {level === "Încălțăminte" ? (
+          <div>
+            <button type="button" onClick={() => setLevel(null)} className="-mt-1 mb-1 flex h-11 items-center gap-1 text-sm font-semibold text-muted-foreground">
+              <ChevronLeft className="h-4 w-4" /> Înapoi la meniu
+            </button>
+            <ul className="divide-y">
+              <li>
+                <a href="#/incaltaminte" onClick={() => sessionStorage.removeItem("so-proto-list:incaltaminte")} className="flex h-12 items-center justify-between font-bold">
+                  Toată încălțămintea <span className="text-sm font-normal text-muted-foreground">{ALL_FOOTWEAR.length}</span>
+                </a>
+              </li>
+              {FOOTWEAR_TYPES.map((t) => (
+                <li key={t.type}>
+                  <a href={`#/incaltaminte?tip=${encodeURIComponent(t.type)}`} onClick={() => sessionStorage.removeItem("so-proto-list:incaltaminte")} className="flex h-12 items-center justify-between">
+                    {labelOf("type", t.type)} <span className="text-sm text-muted-foreground">{t.n}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <>
+            <ul className="divide-y">
+              {MENU.map((m) =>
+                m.label === "Încălțăminte" ? (
+                  <li key={m.label}>
+                    <button type="button" onClick={() => setLevel(m.label)} className="flex h-12 w-full items-center justify-between font-semibold">
+                      {m.label} <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                    </button>
+                  </li>
+                ) : (
+                  <li key={m.label}>
+                    <a href={m.url} className="flex h-12 items-center font-semibold">{m.label}</a>
+                  </li>
+                ),
+              )}
+              <li><a href={BLOG_URL} className="flex h-12 items-center font-semibold">Blog și ghiduri</a></li>
+              <li><button type="button" onClick={() => { closeMenu(); setAccount(true); }} className="flex h-12 w-full items-center gap-2 font-semibold"><User className="h-5 w-5" /> Contul meu</button></li>
+            </ul>
+            <div className="mt-4 rounded-2xl bg-muted p-4">
+              <p className="text-sm font-bold">Ai nevoie de ajutor la alegere?</p>
+              <a href={`tel:${tel}`} className="mt-2 flex h-11 items-center gap-2 font-bold"><Phone className="h-4 w-4" /> {PHONE} · apel gratuit</a>
+              <a href={FW65.offerUrl} className="flex h-11 items-center gap-2 text-sm font-semibold"><FileText className="h-4 w-4" /> Solicită ofertă pentru firmă</a>
+            </div>
+          </>
+        )}
       </Sheet>
       <Sheet open={account} onClose={() => setAccount(false)} title="Cont">
         <p className="text-sm">Poți comanda și fără cont: completezi datele o singură dată, la finalizarea comenzii.</p>
@@ -69,85 +111,6 @@ export function SiteHeader() {
         <VatChoice onDone={() => setVatOpen(false)} />
       </Sheet>
     </>
-  );
-}
-
-function SearchBox() {
-  const { query, setQuery, go } = useStore();
-  const [open, setOpen] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const hits = searchItems(SEARCHABLE, query);
-
-  const openHit = (h: Hit) => {
-    setOpen(false);
-    if (h.internal) go("produs");
-    else window.location.href = h.url;
-  };
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const exact = exactCode(SEARCHABLE, query);
-    if (exact) return openHit(exact);
-    setSubmitted(true);
-    setOpen(true);
-  };
-  const runSuggestion = (q: string) => {
-    setQuery(q);
-    setSubmitted(true);
-    setOpen(true);
-  };
-  const show = open && query.trim().length > 0 && (submitted || query.trim().length >= 2);
-
-  return (
-    <div className="relative px-3 pb-3">
-      <form role="search" onSubmit={onSubmit} className="flex h-11 items-center gap-2 rounded-lg bg-white px-3 text-foreground">
-        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <input
-          type="search"
-          enterKeyHint="search"
-          aria-label="Caută"
-          placeholder="Caută după produs, cod sau clasă (ex. S3, FW65)"
-          value={query}
-          onChange={(e) => { setQuery(e.target.value); setSubmitted(false); setOpen(true); }}
-          onFocus={() => setOpen(true)}
-          className="h-full min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-xs placeholder:text-muted-foreground"
-        />
-        {query && (
-          <button type="button" aria-label="Șterge căutarea" onClick={() => { setQuery(""); setOpen(false); }} className="grid h-9 w-9 place-items-center">
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </form>
-      {show && (
-        <div className="absolute inset-x-3 top-12 z-40 rounded-xl border bg-background p-3 text-foreground shadow-xl">
-          <div className="mb-2 flex items-center justify-end"><button type="button" onClick={() => setOpen(false)} className="h-9 px-2 text-sm underline">Închide</button></div>
-          {hits.length > 0 ? (
-            <ul className="divide-y">
-              {hits.map((h) => (
-                <li key={h.code}>
-                  <button type="button" onClick={() => openHit(h)} className="flex min-h-12 w-full items-center gap-2 py-1 text-left text-sm">
-                    <span className="w-16 shrink-0 font-bold">{h.code}</span><span className="line-clamp-2 min-w-0">{h.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="space-y-3 text-sm">
-              <p className="font-semibold">Nu am găsit „{query.trim()}”.</p>
-              <div>
-                <p className="text-muted-foreground">Încearcă:</p>
-                <div className="mt-1 flex flex-wrap gap-2">
-                  <button type="button" onClick={() => runSuggestion("bocanci S3")} className="h-10 rounded-full border px-3 font-medium">bocanci S3</button>
-                  {MENU.map((m) => (
-                    <a key={m.label} href={m.url} onClick={() => setOpen(false)} className="flex h-10 items-center rounded-full border px-3 font-medium">{m.label}</a>
-                  ))}
-                </div>
-              </div>
-              <a href={`tel:${tel}`} className="flex h-11 items-center gap-2 font-bold"><Phone className="h-4 w-4" /> Sună gratuit: {PHONE}</a>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
   );
 }
 

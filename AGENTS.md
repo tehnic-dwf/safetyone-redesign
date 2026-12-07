@@ -48,3 +48,6 @@ use the editor.
 - Tier scope is COMMERCE.tierScope: MODEL_AGGREGATED or SKU_INDIVIDUAL; why: SafetyOne has not chosen the rule.
 - COMMERCE_RULES.md documents every commercial value with source and status; update it with config.ts. Why: one readable reference for the client.
 - Products without stock data show a neutral availability text, never a lead time; why: no invented commercial data.
+- Prototype search is a demo in src/lib/discovery.ts (scenario rules, no engine), items from src/data/discovery.ts; why: the real engine is SafetyOne's; DEVELOPER_HANDOFF.md says what to build.
+- Overlays use useOverlayBack so Back closes them; in-overlay links change the hash first and the overlay closes on the hash change. Why: avoids history races.
+- List filters/sort/scroll persist in sessionStorage per list (useListing); why: return from PDP keeps context.

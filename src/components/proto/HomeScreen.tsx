@@ -20,14 +20,16 @@ export function HomeScreen() {
           <h1 className="text-3xl font-extrabold leading-tight">{HOME.heroTitle}</h1>
           <p className="mt-2 text-sm text-white/90">{HOME.heroText}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" onClick={() => go("incaltaminte")} className="h-12 rounded-xl bg-primary px-5 font-bold text-primary-foreground">Vezi bocanci S3</button>
-            <a href={FW65.offerUrl} className="flex h-12 items-center rounded-xl border-2 border-white px-4 font-bold">Ofertă pentru firmă</a>
+            <button type="button" onClick={() => go("incaltaminte")} className="h-12 rounded-xl bg-primary px-5 font-bold text-primary-foreground">Vezi încălțămintea de protecție</button>
+            <a href={FW65.offerUrl} className="flex h-12 items-center rounded-xl border-2 border-white px-4 font-bold">Solicită ofertă</a>
           </div>
         </div>
       </section>
 
+      <CartShortcut />
       <PartnersSection />
       <CategoriesSection />
+      <RecentlyViewed />
 
       <section aria-labelledby="top-h" className="px-4 pt-8">
         <h2 id="top-h" className="text-xl font-bold">Bocanci S3 cei mai căutați</h2>
@@ -41,15 +43,21 @@ export function HomeScreen() {
       <ReviewsSection />
 
       <section aria-labelledby="b2b-h" className="mx-4 mt-8 rounded-2xl bg-ink p-5 text-white">
-        <h2 id="b2b-h" className="text-xl font-bold">Echipezi o firmă?</h2>
-        <ul className="mt-3 space-y-2 text-sm">
-          {["Prețuri fără TVA, din prima", "Reduceri de la 5 bucăți", "Factură pe CUI, date preluate din ANAF"].map((t) => (
-            <li key={t} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-primary" /> {t}</li>
+        <h2 id="b2b-h" className="text-xl font-bold">Echipezi o întreagă echipă?</h2>
+        <p className="mt-1 text-sm text-white/80">Pentru firme care comandă pentru mai mulți angajați.</p>
+        <ul className="mt-4 space-y-3 text-sm">
+          {[
+            ["Prețuri pe cantitate", "Prețul la cantitate apare pe fiecare produs, lângă prețul pe bucată"],
+            ["Factură pe firmă", "Datele firmei se completează din CUI"],
+            ["Personalizare cu logo", "Broderie și imprimare în atelierul propriu"],
+            ["Ofertă pentru comenzi mari", "Primești prețul pentru lista ta de produse"],
+          ].map(([t, d]) => (
+            <li key={t} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span><span className="font-bold">{t}</span><span className="block text-white/75">{d}</span></span></li>
           ))}
         </ul>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href={FW65.offerUrl} className="flex h-12 items-center rounded-xl bg-primary px-5 font-bold text-primary-foreground">Cere ofertă</a>
-          <a href={FW65.sicapUrl} className="flex h-12 items-center rounded-xl border-2 border-white px-4 font-bold">Achiziții SICAP</a>
+        <div className="mt-5 grid gap-2">
+          <a href={FW65.offerUrl} className="flex h-12 items-center justify-center rounded-xl bg-primary px-5 font-bold text-primary-foreground">Solicită ofertă</a>
+          <a href={FW65.sicapUrl} className="flex h-12 items-center justify-center rounded-xl border-2 border-white px-4 font-bold">Descoperă echipamentele pentru firme</a>
         </div>
       </section>
 
@@ -157,7 +165,7 @@ function CustomSection() {
       <div className="p-4">
         <h2 id="cus-h" className="text-xl font-bold">Personalizare în atelierul propriu</h2>
         <p className="mt-1 text-sm text-muted-foreground">Broderie, serigrafie și transfer termic, cu logo-ul firmei tale.</p>
-        <a href={HOME.customUrl} className="mt-3 inline-flex h-12 items-center rounded-xl bg-primary px-5 font-bold text-primary-foreground">Vezi detalii</a>
+        <a href={HOME.customUrl} className="mt-3 inline-flex h-12 items-center rounded-xl bg-primary px-5 font-bold text-primary-foreground">Personalizează cu logo</a>
       </div>
     </section>
   );
@@ -175,7 +183,7 @@ function MoreSection() {
               <span className="block p-3">
                 <span className="block truncate font-bold">{m.title}</span>
                 <span className="block truncate text-sm text-white/80">{m.text}</span>
-                <span className="mt-2 flex items-center gap-0.5 text-sm font-bold text-primary">Vezi detalii <ChevronRight aria-hidden className="h-4 w-4" /></span>
+                <span className="mt-2 flex items-center gap-0.5 text-sm font-bold text-primary">{m.cta} <ChevronRight aria-hidden className="h-4 w-4" /></span>
               </span>
             </a>
           </li>
@@ -240,6 +248,44 @@ function PartnersSection() {
       <p className="flex items-center gap-2 text-sm font-bold">
         <img src={img("logo.png")} alt="SafetyOne" width={28} height={28} className="h-7 w-7 rounded" /> Portwest Gold Distributor
       </p>
+    </section>
+  );
+}
+
+/** Shown only when the cart has products: a quiet way back to it, no pop-up. */
+function CartShortcut() {
+  const { lines, go } = useStore();
+  const n = lines.reduce((s, l) => s + l.qty, 0);
+  if (!n) return null;
+  return (
+    <button type="button" onClick={() => go("cos")} className="mx-4 mt-4 flex h-12 w-[calc(100%-2rem)] items-center justify-between rounded-xl border-2 border-foreground px-4 text-sm font-bold">
+      <span>Ai {n} {n === 1 ? "produs" : "produse"} în coș</span> <span className="flex items-center gap-0.5">Vezi coșul <ChevronRight className="h-4 w-4" /></span>
+    </button>
+  );
+}
+
+/** Only products the visitor really opened; hidden when there is no history. */
+function RecentlyViewed() {
+  const { viewed, vat, go } = useStore();
+  const items = viewed.map((c) => (c === FW65.code ? FW65_ITEM : null)).filter(Boolean) as CardItem[];
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby="rv-h" className="px-4 pt-8">
+      <h2 id="rv-h" className="text-xl font-bold">Ai vizualizat recent</h2>
+      <ul className="mt-3 space-y-2">
+        {items.map((it) => (
+          <li key={it.code}>
+            <button type="button" onClick={() => go("produs")} className="grid w-full grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border p-2 text-left">
+              <img src={it.image} alt="" width={64} height={64} className="h-16 w-16 rounded-lg bg-white object-contain" />
+              <span className="min-w-0">
+                <span className="line-clamp-2 text-sm font-semibold leading-snug">{it.name}</span>
+                <span className="text-sm font-extrabold">{formatLei(cardPrice(it, vat).unit)}</span> <span className="text-xs text-muted-foreground">/ buc. {vat === "cu" ? "cu TVA" : "fără TVA"}</span>
+              </span>
+              <ChevronRight className="h-5 w-5 text-muted-foreground" />
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

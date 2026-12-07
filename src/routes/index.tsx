@@ -4,6 +4,7 @@ import { CheckoutHeader } from "@/components/proto/ui";
 import { SiteHeader } from "@/components/proto/SiteHeader";
 import { HomeScreen } from "@/components/proto/HomeScreen";
 import { CategoryScreen } from "@/components/proto/CategoryScreen";
+import { ResultsScreen } from "@/components/proto/ResultsScreen";
 import { ProductScreen } from "@/components/proto/ProductScreen";
 import { CartScreen } from "@/components/proto/CartScreen";
 import { CheckoutScreen } from "@/components/proto/CheckoutScreen";
@@ -24,12 +25,13 @@ export const Route = createFileRoute("/")({
 });
 
 function Screens() {
-  const { screen } = useStore();
+  const { screen, hash } = useStore();
   return (
     <>
       {screen === "checkout" ? <CheckoutHeader /> : <SiteHeader />}
       {screen === "acasa" && <HomeScreen />}
-      {screen === "incaltaminte" && <CategoryScreen />}
+      {screen === "incaltaminte" && <CategoryScreen key={hash} />}
+      {screen === "cautare" && <ResultsScreen key={hash} />}
       {screen === "produs" && <ProductScreen />}
       {screen === "cos" && <CartScreen />}
       {screen === "checkout" && <CheckoutScreen />}

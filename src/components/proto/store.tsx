@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { ACCESSORIES, FW65 } from "@/data/fw65";
 import { addWorkingDays, computeOrder, type BuyerType, type CartLine, type CatalogProduct, type PayMethod, type ShipMethod, type VatMode } from "@/lib/commerce";
 
-import { hashToScreen, screenToHash, type Screen } from "@/lib/catalog";
+import { hashQuery, hashToScreen, screenToHash, type Screen } from "@/lib/catalog";
 export type { Screen, CartLine, PayMethod, ShipMethod };
 
 type Store = {
@@ -17,12 +17,17 @@ type Store = {
   go: (s: Screen) => void;
   query: string;
   setQuery: (q: string) => void;
+  /** Product codes opened in this browser, newest first (only FW65 has a page in the prototype). */
+  viewed: string[];
+  /** Current location hash, so screens can remount when only its parameters change. */
+  hash: string;
 };
 
 const Ctx = createContext<Store | null>(null);
 // The VAT display preference and the cart are stored apart; neither is a cookie nor tied to consent.
 const VAT_KEY = "so-proto-vat";
 const CART_KEY = "so-proto-cart";
+const VIEWED_KEY = "so-proto-viewed";
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [vat, setVat] = useState<VatMode>("cu");
@@ -30,6 +35,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [screen, setScreen] = useState<Screen>("acasa");
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
+  const [viewed, setViewed] = useState<string[]>([]);
+  const [hash, setHash] = useState("");
 
   useEffect(() => {
     try {
@@ -37,11 +44,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (v === "cu" || v === "fara") setVat(v);
       const raw = localStorage.getItem(CART_KEY);
       if (raw) setLines((JSON.parse(raw) as CartLine[]).filter((l) => CATALOG[l.code]));
+      const vw = localStorage.getItem(VIEWED_KEY);
+      if (vw) setViewed((JSON.parse(vw) as string[]).filter((c) => CATALOG[c]));
     } catch {
       /* ignore */
     }
     const sync = () => {
-      setScreen(hashToScreen(window.location.hash));
+      const sc = hashToScreen(window.location.hash);
+      setScreen(sc);
+      setHash(window.location.hash);
+      if (sc === "cautare") setQuery(hashQuery(window.location.hash));
+      if (sc === "produs") setViewed((v) => [FW65.code, ...v.filter((c) => c !== FW65.code)].slice(0, 6));
       window.scrollTo(0, 0);
     };
     sync();
@@ -53,6 +66,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready) localStorage.setItem(VAT_KEY, vat);
   }, [vat, ready]);
+  useEffect(() => {
+    if (ready) localStorage.setItem(VIEWED_KEY, JSON.stringify(viewed));
+  }, [viewed, ready]);
   useEffect(() => {
     if (ready) localStorage.setItem(CART_KEY, JSON.stringify(lines));
   }, [lines, ready]);
@@ -77,8 +93,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ vat, setVat, lines, add, setQty, remove, clear, screen, go, query, setQuery }),
-    [vat, lines, add, setQty, remove, clear, screen, go, query],
+    () => ({ vat, setVat, lines, add, setQty, remove, clear, screen, go, query, setQuery, viewed, hash }),
+    [vat, lines, add, setQty, remove, clear, screen, go, query, viewed, hash],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
