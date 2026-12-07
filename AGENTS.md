@@ -42,3 +42,6 @@ use the editor.
 - The prototype shows no working notes (placeholders, "de reconfirmat", "Prototip", "date de test"); values the site lacks use plausible values agreed with the client, and source notes stay in code comments only. Why: it must look like a real shop.
 - Card quantity prices have a stored without-VAT value (with-VAT / 1.21, computed once in src/data/catalog.ts); why: cards follow the VAT toggle without deriving prices at runtime.
 - Client logos on the homepage use dark copies in public/prototype/partners-dark/ (#A6A6A6 → #1F2937, white stroke removed); category card photos in public/prototype/cat-products/; why: the site originals are too light to read on phones.
+- All commercial calculations (tiers, VAT, shipping, COD, OP, delivery terms) go through src/lib/commerce (computeOrder); screens never compute prices themselves. Why: one total on every screen.
+- Every commercial value or rule lives in src/lib/commerce/config.ts, commented as reference (read on the site) or demo (unconfirmed). Why: SafetyOne changes them in one place.
+- VAT display preference (localStorage so-proto-vat, default with VAT) is separate from the buyer type chosen in checkout. Why: display must never change invoicing.

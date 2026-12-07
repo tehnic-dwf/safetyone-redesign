@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { StoreProvider, useStore } from "@/components/proto/store";
 import { CheckoutHeader } from "@/components/proto/ui";
-import { AudienceDialog, SiteHeader } from "@/components/proto/SiteHeader";
+import { SiteHeader } from "@/components/proto/SiteHeader";
 import { HomeScreen } from "@/components/proto/HomeScreen";
 import { CategoryScreen } from "@/components/proto/CategoryScreen";
 import { ProductScreen } from "@/components/proto/ProductScreen";
@@ -34,7 +34,6 @@ function Screens() {
       {screen === "cos" && <CartScreen />}
       {screen === "checkout" && <CheckoutScreen />}
       {screen === "confirmare" && <ConfirmScreen />}
-      <AudienceDialog />
     </>
   );
 }

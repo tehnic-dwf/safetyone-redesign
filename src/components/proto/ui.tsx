@@ -2,7 +2,8 @@ import { useEffect, type ReactNode } from "react";
 import { Phone, ShoppingCart, X, ChevronLeft } from "lucide-react";
 import { PHONE, img } from "@/data/fw65";
 import { formatDate, formatLei, totalLabel } from "@/lib/pricing";
-import { useStore, useTotals } from "./store";
+import { COMMERCE, leadDaysText, type LeadTime } from "@/lib/commerce";
+import { type Totals, useStore, useTotals } from "./store";
 
 export function VatToggle() {
   const { vat, setVat } = useStore();
@@ -40,7 +41,8 @@ export function CheckoutHeader() {
 
 export function FreeShippingBar() {
   const { remaining, free } = useTotals();
-  const pct = Math.min(100, ((2000 - remaining) / 2000) * 100);
+  const T = COMMERCE.freeShippingFromWithoutVat;
+  const pct = Math.min(100, ((T - remaining) / T) * 100);
   return (
     <div className="rounded-xl bg-muted p-3">
       <p className="text-sm font-medium">
@@ -59,40 +61,36 @@ export function FreeShippingBar() {
   );
 }
 
-export function DeliveryLine({ days, date }: { days: number; date: Date }) {
+export function DeliveryLine({ lead, date }: { lead: LeadTime; date: Date }) {
   return (
     <p className="text-sm">
       <span className="font-semibold">Livrare estimată: {formatDate(date)}</span>{" "}
-      <span className="text-muted-foreground">({days === 2 ? "1–2" : "maximum 7"} zile lucrătoare)</span>
+      <span className="text-muted-foreground">({leadDaysText(lead)})</span>
     </p>
   );
 }
 
-export function Summary({ t, pendingShipping = "se alege la livrare" }: { t: ReturnType<typeof useTotals>; pendingShipping?: string }) {
+function Row({ label, value, className = "" }: { label: string; value: string; className?: string }) {
+  return (
+    <div className={`flex justify-between gap-2 ${className}`}>
+      <dt>{label}</dt>
+      <dd className="text-right">{value}</dd>
+    </div>
+  );
+}
+
+/** Same breakdown on every screen, whatever the VAT display preference. */
+export function Summary({ t, pendingShipping = "se alege la livrare" }: { t: Totals; pendingShipping?: string }) {
   return (
     <dl className="space-y-1.5 text-sm">
-      {t.opDiscount > 0 && (
-        <div className="flex justify-between text-success">
-          <dt>Reducere OP −2%</dt>
-          <dd>−{formatLei(t.opDiscount)}</dd>
-        </div>
-      )}
-      <div className="flex justify-between">
-        <dt>Total fără TVA</dt>
-        <dd>{formatLei(t.productsWithout)}</dd>
-      </div>
-      <div className="flex justify-between">
-        <dt>TVA</dt>
-        <dd>{formatLei(t.vatAmount)}</dd>
-      </div>
-      <div className="flex justify-between gap-2">
-        <dt>Transport (cu TVA)</dt>
-        <dd>{t.shipping === null ? pendingShipping : t.shipping === 0 ? "gratuit" : formatLei(t.shipping)}</dd>
-      </div>
-      <div className="flex justify-between border-t pt-2 text-base font-bold">
-        <dt>{totalLabel(t.shipping)}</dt>
-        <dd>{formatLei(t.grand)}</dd>
-      </div>
+      <Row label="Subtotal fără TVA" value={formatLei(t.listWithout)} />
+      {t.tierDiscountWithout > 0 && <Row className="text-success" label="Reducere cantitate" value={`−${formatLei(t.tierDiscountWithout)}`} />}
+      {t.opDiscountWithout > 0 && <Row className="text-success" label={`Reducere OP −${Math.round(COMMERCE.opDiscount * 100)}%`} value={`−${formatLei(t.opDiscountWithout)}`} />}
+      {(t.tierDiscountWithout > 0 || t.opDiscountWithout > 0) && <Row label="Total fără TVA" value={formatLei(t.productsWithout)} />}
+      <Row label="TVA" value={formatLei(t.vatAmount)} />
+      <Row label="Livrare (cu TVA)" value={t.shipping === null ? pendingShipping : t.shipping === 0 ? "gratuit" : formatLei(t.shipping)} />
+      {t.codFee > 0 && <Row label="Taxă plată la livrare" value={formatLei(t.codFee)} />}
+      <Row className="border-t pt-2 text-base font-bold" label={totalLabel(t.shipping)} value={formatLei(t.grand)} />
     </dl>
   );
 }

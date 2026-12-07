@@ -1,15 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
-import { COD_LIMIT_TEXT, EASYBOX_PAY_TEXT, SHIPPING } from "@/data/fw65";
-import { formatDate, formatLei, sortShipOptions } from "@/lib/pricing";
+import { COMMERCE, leadDaysText } from "@/lib/commerce";
+import { formatDate, formatLei } from "@/lib/pricing";
 import { useStore, useTotals, type PayMethod, type ShipMethod } from "./store";
 import { Summary, VatToggle } from "./ui";
 
-const LOCKERS = [
-  "Easybox Centru",
-  "Easybox Gară",
-  "Easybox Mall",
-];
+const LOCKERS: Record<string, string[]> = {
+  easybox: ["Easybox Centru", "Easybox Gară", "Easybox Mall"],
+  gls_locker: ["GLS Locker Piața Victoriei", "GLS Locker Obor"],
+};
 
 function Field(props: {
   label: string;
@@ -66,17 +65,16 @@ export function CheckoutScreen() {
   const [pay, setPay] = useState<PayMethod | null>(null);
   const [openSum, setOpenSum] = useState(false);
   const [busy, setBusy] = useState(false);
-  const t = useTotals({ ship, ...(pay ? { pay } : {}) });
+  const t = useTotals({ ship, pay, buyer: type });
 
   const anaf = () => setF((p) => ({ ...p, company: "Construct Activ SRL", regCom: "J13/1245/2015", address: p.address || "Str. Mircea cel Bătrân nr. 12", city: p.city || "București", county: p.county || "București" }));
-  const shipOptions = sortShipOptions(
-    [
-      { method: "easybox" as ShipMethod, cost: SHIPPING.easyboxFrom },
-      { method: "gls" as ShipMethod, cost: SHIPPING.courierFrom },
-    ],
-    t.free,
-  );
-  const deliveryText = `${t.days === 2 ? "1–2" : "maximum 7"} zile lucrătoare · estimat ${formatDate(t.date)}`;
+  const shipInfo = t.ships.find((o) => o.id === ship);
+  const isLocker = !!shipInfo?.locker;
+  const payInfo = (id: PayMethod) => t.pays.find((p) => p.id === id)!;
+  // A choice that stops being allowed (locker, COD limit, buyer type) is cleared at once.
+  if (pay && !payInfo(pay).available) setPay(null);
+  if (shipInfo && !shipInfo.available) setShip(null);
+  const deliveryText = `${leadDaysText(t.lead)} · estimat ${formatDate(t.date)}`;
 
   const place = () => {
     if (busy) return;
@@ -146,41 +144,37 @@ export function CheckoutScreen() {
         </div>
       </Step>
 
-      <Step n={2} title="Livrare" done={step > 2} open={step === 2} onEdit={() => setStep(2)} summary={ship === "easybox" ? locker ?? "Easybox" : ship === "gls" ? `Curier GLS la ${f.address || "adresa de facturare"}` : ""}>
+      <Step n={2} title="Livrare" done={step > 2} open={step === 2} onEdit={() => setStep(2)} summary={isLocker ? locker ?? shipInfo?.label ?? "" : ship === "gls" ? `Curier GLS la ${f.address || "adresa de facturare"}` : ""}>
         <div className="space-y-2">
-          {shipOptions.map(({ method: m, cost }) => (
-            <label key={m} className={`flex min-h-14 items-start gap-3 rounded-lg border p-3 ${ship === m ? "border-foreground bg-muted" : ""}`}>
-              <input type="radio" name="ship" className="mt-1 h-5 w-5 accent-foreground" checked={ship === m} onChange={() => { setShip(m); if (m === "easybox" && pay === "ramburs") setPay(null); }} />
+          {t.ships.map((o) => (
+            <label key={o.id} className={`flex min-h-14 items-start gap-3 rounded-lg border p-3 ${ship === o.id ? "border-foreground bg-muted" : ""} ${o.available ? "" : "opacity-60"}`}>
+              <input type="radio" name="ship" className="mt-1 h-5 w-5 accent-foreground" disabled={!o.available} checked={ship === o.id} onChange={() => { setShip(o.id); setLocker(null); }} />
               <span className="min-w-0 flex-1 text-sm">
-                <span className="flex justify-between font-semibold"><span>{m === "gls" ? "Curier GLS" : "Sameday Easybox"}</span><span>{cost === 0 ? "gratuit" : `de la ${formatLei(cost)}`}</span></span>
-                <span className="block text-muted-foreground">{deliveryText}</span>
+                <span className="flex justify-between font-semibold"><span>{o.label}</span><span>{o.cost === 0 ? "gratuit" : `de la ${formatLei(o.cost)}`}</span></span>
+                <span className="block text-muted-foreground">{o.reason ?? deliveryText}</span>
+                {o.locker && COMMERCE.cod.lockerAllowed === false && <span className="block text-muted-foreground">Fără plată la livrare</span>}
               </span>
             </label>
           ))}
-          {ship === "easybox" && (
+          {ship && isLocker && (
             <fieldset className="space-y-1 rounded-lg bg-muted p-3">
               <legend className="text-sm font-semibold">Alege lockerul</legend>
-              {LOCKERS.map((l) => (
+              {(LOCKERS[ship] ?? []).map((l) => (
                 <label key={l} className="flex min-h-11 items-center gap-2 text-sm"><input type="radio" name="locker" className="h-5 w-5 accent-foreground" checked={locker === l} onChange={() => setLocker(l)} />{l}</label>
               ))}
               {locker && <p className="flex items-center gap-1 text-sm font-semibold text-success"><Check className="h-4 w-4" /> Locker verificat: disponibil</p>}
             </fieldset>
           )}
           <p className="text-xs text-muted-foreground">Adresa scrisă la pasul 1 rămâne și se folosește pentru facturare.</p>
-          <button type="button" disabled={ship === null || (ship === "easybox" && !locker)} onClick={() => setStep(3)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background disabled:opacity-40">Continuă</button>
+          <button type="button" disabled={ship === null || (isLocker && !locker)} onClick={() => setStep(3)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background disabled:opacity-40">Continuă</button>
         </div>
       </Step>
 
       <Step n={3} title="Plată" done={false} open={step === 3} onEdit={() => setStep(3)} summary="">
         <div className="space-y-2">
-          {payOpt(
-            "ramburs",
-            "Plată la livrare (ramburs)",
-            ship === "easybox" ? EASYBOX_PAY_TEXT : COD_LIMIT_TEXT,
-            ship === "easybox",
-          )}
+          {payOpt("ramburs", "Plată la livrare (ramburs)", payInfo("ramburs").reason ?? `Taxă plată la livrare ${formatLei(COMMERCE.cod.feeWithVat)}. Pentru comenzi de până la ${formatLei(COMMERCE.cod.limitWithVat)}.`, !payInfo("ramburs").available)}
           {payOpt("card", "Card online", "Plătești cu cardul la finalizarea comenzii")}
-          {payOpt("op", "Ordin de plată (OP) în avans – firme", "Reducere 2% la plata prin OP în avans")}
+          {payOpt("op", "Ordin de plată (OP) în avans – firme", payInfo("op").reason ?? `Reducere ${Math.round(COMMERCE.opDiscount * 100)}% la plata prin OP în avans`, !payInfo("op").available)}
         </div>
       </Step>
 

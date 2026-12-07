@@ -1,29 +1,7 @@
-import type { Accessory, PriceTier, Stock } from "@/data/fw65";
-
-export type VatMode = "fara" | "cu";
-
-export const round2 = (n: number) => Math.round(n * 100) / 100;
-
-export function tierIndex(tiers: readonly PriceTier[], qty: number): number {
-  let idx = 0;
-  tiers.forEach((t, i) => {
-    if (qty >= t.min) idx = i;
-  });
-  return idx;
-}
-
-export function unitPrice(tiers: readonly PriceTier[], qty: number, vat: VatMode): number {
-  const t = tiers[tierIndex(tiers, qty)]!;
-  return vat === "cu" ? t.withVat : t.withoutVat;
-}
-
-/** Total and saving versus the 1-piece price, both from the displayed prices. */
-export function lineTotal(tiers: readonly PriceTier[], qty: number, vat: VatMode) {
-  const first = tiers[0]!;
-  const base = vat === "cu" ? first.withVat : first.withoutVat;
-  const unit = unitPrice(tiers, qty, vat);
-  return { unit, total: round2(unit * qty), saving: round2((base - unit) * qty) };
-}
+// Formatting helpers and older helpers; all commercial calculations live in src/lib/commerce.
+import type { Accessory, Stock } from "@/data/fw65";
+export { round2, tierIndex, unitPrice, lineTotal, addWorkingDays, type VatMode } from "@/lib/commerce";
+import { round2 } from "@/lib/commerce";
 
 export function remainingToFree(subtotalWithoutVat: number, threshold: number): number {
   return Math.max(0, round2(threshold - subtotalWithoutVat));
@@ -46,16 +24,6 @@ export function applyOpDiscount(amount: number, rate: number) {
   return { discount, total: round2(amount - discount) };
 }
 
-export function addWorkingDays(from: Date, days: number): Date {
-  const d = new Date(from);
-  let left = days;
-  while (left > 0) {
-    d.setDate(d.getDate() + 1);
-    const wd = d.getDay();
-    if (wd !== 0 && wd !== 6) left--;
-  }
-  return d;
-}
 
 /** One delivery term for the whole order: the slowest item decides. */
 export function deliveryDays(stocks: readonly Stock[]): number {

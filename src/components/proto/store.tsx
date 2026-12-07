@@ -1,19 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ACCESSORIES, FW65, OP_DISCOUNT, SHIPPING, type Stock } from "@/data/fw65";
-import {
-  addWorkingDays,
-  deliveryDays,
-  grandTotal,
-  lineTotal,
-  remainingToFree,
-  round2,
-  type VatMode,
-} from "@/lib/pricing";
+import { ACCESSORIES, FW65 } from "@/data/fw65";
+import { addWorkingDays, computeOrder, type BuyerType, type CartLine, type CatalogProduct, type PayMethod, type ShipMethod, type VatMode } from "@/lib/commerce";
 
 import { hashToScreen, screenToHash, type Screen } from "@/lib/catalog";
-export type { Screen };
-
-export type CartLine = { id: string; code: string; size?: string; qty: number };
+export type { Screen, CartLine, PayMethod, ShipMethod };
 
 type Store = {
   vat: VatMode;
@@ -25,34 +15,28 @@ type Store = {
   clear: () => void;
   screen: Screen;
   go: (s: Screen) => void;
-  /** True once the visitor answered (or closed) the first-visit question in this session. */
-  audienceChosen: boolean;
-  chooseAudience: (vat?: VatMode) => void;
   query: string;
   setQuery: (q: string) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
-const KEY = "so-proto";
-
+// The VAT display preference and the cart are stored apart; neither is a cookie nor tied to consent.
+const VAT_KEY = "so-proto-vat";
+const CART_KEY = "so-proto-cart";
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [vat, setVat] = useState<VatMode>("fara");
+  const [vat, setVat] = useState<VatMode>("cu");
   const [lines, setLines] = useState<CartLine[]>([]);
   const [screen, setScreen] = useState<Screen>("acasa");
-  const [audienceChosen, setAudienceChosen] = useState(true);
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem(KEY);
-      if (raw) {
-        const s = JSON.parse(raw) as { vat?: VatMode; lines?: CartLine[]; audience?: boolean };
-        if (s.vat) setVat(s.vat);
-        if (s.lines) setLines(s.lines);
-        setAudienceChosen(!!s.audience);
-      } else setAudienceChosen(false);
+      const v = localStorage.getItem(VAT_KEY);
+      if (v === "cu" || v === "fara") setVat(v);
+      const raw = localStorage.getItem(CART_KEY);
+      if (raw) setLines((JSON.parse(raw) as CartLine[]).filter((l) => CATALOG[l.code]));
     } catch {
       /* ignore */
     }
@@ -67,8 +51,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (ready) sessionStorage.setItem(KEY, JSON.stringify({ vat, lines, audience: audienceChosen }));
-  }, [vat, lines, audienceChosen, ready]);
+    if (ready) localStorage.setItem(VAT_KEY, vat);
+  }, [vat, ready]);
+  useEffect(() => {
+    if (ready) localStorage.setItem(CART_KEY, JSON.stringify(lines));
+  }, [lines, ready]);
 
   const add = useCallback((code: string, qty: number, size?: string) => {
     setLines((prev) => {
@@ -88,14 +75,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const go = useCallback((s: Screen) => {
     window.location.hash = screenToHash(s);
   }, []);
-  const chooseAudience = useCallback((v?: VatMode) => {
-    if (v) setVat(v);
-    setAudienceChosen(true);
-  }, []);
 
   const value = useMemo(
-    () => ({ vat, setVat, lines, add, setQty, remove, clear, screen, go, audienceChosen, chooseAudience, query, setQuery }),
-    [vat, lines, add, setQty, remove, clear, screen, go, audienceChosen, chooseAudience, query],
+    () => ({ vat, setVat, lines, add, setQty, remove, clear, screen, go, query, setQuery }),
+    [vat, lines, add, setQty, remove, clear, screen, go, query],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -106,70 +89,17 @@ export function useStore() {
   return s;
 }
 
-export type PricedLine = CartLine & {
-  name: string;
-  image: string;
-  unitWith: number;
-  unitWithout: number;
-  totalWith: number;
-  totalWithout: number;
-  stock: Stock;
+/** Products that can be in the prototype cart. */
+export const CATALOG: Record<string, CatalogProduct> = {
+  [FW65.code]: { code: FW65.code, name: FW65.name, image: FW65.images[0], tiers: FW65.tiers, variants: FW65.sizes },
+  ...Object.fromEntries(
+    ACCESSORIES.map((a) => [a.code, { code: a.code, name: a.name, image: a.image, tiers: [{ min: 1, label: "1 buc.", withVat: a.withVat, withoutVat: a.withoutVat }] }]),
+  ),
 };
 
-export function priceLine(l: CartLine): PricedLine {
-  if (l.code === FW65.code) {
-    const w = lineTotal(FW65.tiers, l.qty, "cu");
-    const wo = lineTotal(FW65.tiers, l.qty, "fara");
-    const stock = FW65.sizes.find((s) => s.size === l.size)?.stock ?? "in_stoc";
-    return { ...l, name: FW65.name, image: FW65.images[0], unitWith: w.unit, unitWithout: wo.unit, totalWith: w.total, totalWithout: wo.total, stock };
-  }
-  const a = ACCESSORIES.find((x) => x.code === l.code)!;
-  return {
-    ...l,
-    name: a.name,
-    image: a.image,
-    unitWith: a.withVat,
-    unitWithout: a.withoutVat,
-    totalWith: round2(a.withVat * l.qty),
-    totalWithout: round2(a.withoutVat * l.qty),
-    stock: "in_stoc",
-  };
-}
-
-export type ShipMethod = "easybox" | "gls";
-export type PayMethod = "ramburs" | "card" | "op";
-
-export function useTotals(opts?: { ship?: ShipMethod | null; pay?: PayMethod }) {
+export function useTotals(opts?: { ship?: ShipMethod | null; pay?: PayMethod | null; buyer?: BuyerType }) {
   const { lines } = useStore();
-  const priced = lines.map(priceLine);
-  const sumWithout = round2(priced.reduce((s, l) => s + l.totalWithout, 0));
-  const sumWith = round2(priced.reduce((s, l) => s + l.totalWith, 0));
-  const op = opts?.pay === "op";
-  const factor = op ? 1 - OP_DISCOUNT : 1;
-  const productsWithout = round2(sumWithout * factor);
-  const productsWith = round2(sumWith * factor);
-  const opDiscount = op ? round2(sumWith - productsWith) : 0;
-  const remaining = remainingToFree(sumWithout, SHIPPING.freeFromWithoutVat);
-  const free = remaining === 0 && lines.length > 0;
-  // Shipping is unknown (null) until a delivery option is chosen in checkout.
-  const ship = opts?.ship ?? null;
-  const shipping: number | null = free ? 0 : ship === null ? null : ship === "easybox" ? SHIPPING.easyboxFrom : SHIPPING.courierFrom;
-  const days = deliveryDays(priced.map((l) => l.stock));
-  const date = addWorkingDays(new Date(), days);
-  return {
-    priced,
-    count: priced.reduce((s, l) => s + l.qty, 0),
-    sumWithout,
-    sumWith,
-    productsWithout,
-    productsWith,
-    vatAmount: round2(productsWith - productsWithout),
-    opDiscount,
-    remaining,
-    free,
-    shipping,
-    grand: grandTotal(productsWith, shipping),
-    days,
-    date,
-  };
+  const o = computeOrder({ lines, catalog: CATALOG, ship: opts?.ship ?? null, pay: opts?.pay ?? null, buyer: opts?.buyer ?? "pf" });
+  return { ...o, priced: o.lines, date: addWorkingDays(new Date(), o.lead.max) };
 }
+export type Totals = ReturnType<typeof useTotals>;

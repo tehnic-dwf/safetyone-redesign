@@ -1,5 +1,6 @@
 import { Minus, Plus } from "lucide-react";
-import { ACCESSORIES, SHIPPING } from "@/data/fw65";
+import { ACCESSORIES } from "@/data/fw65";
+import { cheapestShipping } from "@/lib/commerce";
 import { formatLei, orderAccessories, totalLabel } from "@/lib/pricing";
 import { useStore, useTotals } from "./store";
 import { AccessoryRow } from "./AddedSheet";
@@ -22,7 +23,7 @@ export function CartScreen() {
     <main className="space-y-4 px-4 pb-32 pt-4">
       <h1 className="text-2xl font-bold">Coșul tău <span className="text-base font-normal text-muted-foreground">({t.count} produse)</span></h1>
       <FreeShippingBar />
-      <DeliveryLine days={t.days} date={t.date} />
+      <DeliveryLine lead={t.lead} date={t.date} />
 
       <ul className="divide-y rounded-xl border">
         {t.priced.map((l) => (
@@ -31,7 +32,7 @@ export function CartScreen() {
             <div className="min-w-0 space-y-2">
               <div>
                 <p className="text-sm font-semibold leading-snug">{l.name}</p>
-                <p className="text-xs text-muted-foreground">{l.code}{l.size ? ` · Mărime ${l.size}` : ""} · {formatLei(vat === "cu" ? l.unitWith : l.unitWithout)}/buc.</p>
+                <p className="text-xs text-muted-foreground">{l.code}{l.size ? ` · Mărime ${l.size}` : ""} · {formatLei(vat === "cu" ? l.unitWith : l.unitWithout)}/buc.{l.unitWithout < l.listWithout / l.qty ? " · preț cantitate" : ""}</p>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex h-11 items-center rounded-lg border">
@@ -53,7 +54,7 @@ export function CartScreen() {
       </section>
 
       <section className="rounded-xl bg-muted p-4">
-        <Summary t={t} pendingShipping={`de la ${formatLei(SHIPPING.easyboxFrom)}`} />
+        <Summary t={t} pendingShipping={`de la ${formatLei(cheapestShipping())}`} />
         {t.shipping === null && <p className="mt-2 text-xs text-muted-foreground">Costul exact al transportului se stabilește la pasul de livrare. Gratuit peste 2.000 lei + TVA.</p>}
       </section>
 

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Minus, Phone, Plus, RotateCcw, Ruler, Truck, Wallet } from "lucide-react";
-import { ACCESSORIES, DELIVERY, FW65, INSTALLMENTS_HOW, PHONE, REVIEWS, SHIPPING, SIMILAR_CODES, SIZE_GUIDE, SIZE_HOW } from "@/data/fw65";
+import { ACCESSORIES, FW65, INSTALLMENTS_HOW, PHONE, REVIEWS, SIMILAR_CODES, SIZE_GUIDE, SIZE_HOW } from "@/data/fw65";
 import { savingPercent } from "@/lib/catalog";
-import { addWorkingDays, formatDate, formatLei, lineTotal, tierIndex } from "@/lib/pricing";
+import { formatDate, formatLei } from "@/lib/pricing";
+import { addWorkingDays, COMMERCE, installmentsEligible, leadDaysText, linePrice, tierIndex, toNextTier, variantLead } from "@/lib/commerce";
 import { useStore } from "./store";
 import { AccessoryRow, AddedSheet } from "./AddedSheet";
 import { Gallery } from "./Gallery";
@@ -12,7 +13,7 @@ import { Footer } from "./Footer";
 import { Sheet } from "./ui";
 
 export function ProductScreen() {
-  const { vat, add } = useStore();
+  const { vat, add, lines } = useStore();
   const [qty, setQty] = useState(1);
   const [size, setSize] = useState<string | null>(null);
   const [needSize, setNeedSize] = useState(false);
@@ -32,9 +33,18 @@ export function ProductScreen() {
     return () => io.disconnect();
   }, []);
 
-  const { unit, total, saving } = lineTotal(FW65.tiers, qty, vat);
-  const active = tierIndex(FW65.tiers, qty);
+  // With the "model" rule, pieces of FW65 already in the cart count toward the tier.
+  const inCart = COMMERCE.tierScope === "model" ? lines.filter((l) => l.code === FW65.code).reduce((n, l) => n + l.qty, 0) : 0;
+  const tierQty = qty + inCart;
+  const { unit, total, saving } = linePrice(FW65.tiers, qty, vat, tierQty);
+  const active = tierIndex(FW65.tiers, tierQty);
+  const next = toNextTier(FW65.tiers, tierQty);
   const chosen = FW65.sizes.find((s) => s.size === size);
+  const sameSizeInCart = lines.find((l) => l.code === FW65.code && l.size === size)?.qty ?? 0;
+  const lead = chosen ? variantLead(FW65.code, chosen, qty + sameSizeInCart) : null;
+  const defaultLead = COMMERCE.productLead[FW65.code]?.inStock ?? COMMERCE.lead.inStock;
+  const leadText = (l: typeof lead, own: boolean) => (!l ? "Indisponibil" : `${own ? "În stoc" : "La comandă"}, livrare în ${leadDaysText(l)}`);
+  const fromStock = !!chosen && chosen.stock === "in_stoc" && qty + sameSizeInCart <= chosen.ownQty;
   const vatLabel = vat === "cu" ? "cu TVA" : "fără TVA";
 
   const onAdd = () => {
@@ -71,11 +81,11 @@ export function ProductScreen() {
               plus transport <ChevronDown className={`h-4 w-4 transition-transform ${showShip ? "rotate-180" : ""}`} />
             </button>
           </div>
-          <p className={`flex items-center gap-1.5 text-sm font-semibold ${chosen?.stock === "la_comanda" ? "text-warning-foreground" : "text-success"}`}>
+          <p className={`flex items-center gap-1.5 text-sm font-semibold ${chosen && !fromStock ? "text-warning-foreground" : "text-success"}`}>
             <Truck className="h-4 w-4 shrink-0" />
-            {chosen?.stock === "la_comanda" ? DELIVERY.onOrderText : DELIVERY.inStockText}
+            {chosen ? leadText(lead, fromStock) : leadText(defaultLead, true)}
           </p>
-          {vat === "cu" && (
+          {installmentsEligible(linePrice(FW65.tiers, qty, "cu", tierQty).total) && (
             <p className="text-sm">
               sau în rate fără dobândă cu cardurile partenere ·{" "}
               <button type="button" onClick={() => setRates(true)} className="h-8 font-semibold underline underline-offset-4">Vezi cum</button>
@@ -83,8 +93,7 @@ export function ProductScreen() {
           )}
           {showShip && (
             <ul className="mt-2 space-y-1 rounded-xl bg-muted p-3 text-sm">
-              <li>Easybox de la {SHIPPING.easyboxFrom} lei</li>
-              <li>Curier de la {SHIPPING.courierFrom} lei</li>
+              {COMMERCE.shipping.map((o) => <li key={o.id}>{o.label} de la {o.costWithVat} lei</li>)}
               <li className="font-semibold">Gratuit peste 2.000 lei + TVA</li>
             </ul>
           )}
@@ -95,7 +104,7 @@ export function ProductScreen() {
             <button
               key={t.label}
               type="button"
-              onClick={() => setQty(t.min)}
+              onClick={() => setQty(Math.max(1, t.min - inCart))}
               aria-pressed={i === active}
               className={`rounded-xl border-2 p-2.5 text-left transition-colors ${i === active ? "border-foreground bg-primary" : "border-border bg-background"}`}
             >
@@ -116,14 +125,14 @@ export function ProductScreen() {
           </div>
           <div className="grid grid-cols-6 gap-1.5">
             {FW65.sizes.map((s) => {
-              const out = s.stock === "epuizat";
+              const out = s.stock === "indisponibil";
               return (
                 <button
                   key={s.size}
                   type="button"
                   disabled={out}
                   aria-pressed={size === s.size}
-                  aria-label={out ? `${s.size} epuizat` : s.size}
+                  aria-label={out ? `${s.size} indisponibil` : s.size}
                   onClick={() => setSize(s.size)}
                   className={`h-11 rounded-lg border text-sm font-semibold ${out ? "cursor-not-allowed border-dashed text-muted-foreground line-through opacity-60" : size === s.size ? "border-foreground bg-foreground text-background" : "border-border"}`}
                 >
@@ -132,11 +141,11 @@ export function ProductScreen() {
               );
             })}
           </div>
-          {chosen && (
-            <p className={`mt-2 flex items-center gap-1.5 text-sm font-semibold ${chosen.stock === "in_stoc" ? "text-success" : "text-warning-foreground"}`}>
+          {chosen && lead && (
+            <p className={`mt-2 flex items-center gap-1.5 text-sm font-semibold ${fromStock ? "text-success" : "text-warning-foreground"}`}>
               <Check className="h-4 w-4" />
-              {chosen.stock === "in_stoc" ? DELIVERY.inStockText : DELIVERY.onOrderText}
-              <span className="font-normal text-muted-foreground">· estimat {formatDate(addWorkingDays(new Date(), chosen.stock === "in_stoc" ? 2 : 7))}</span>
+              {leadText(lead, fromStock)}
+              <span className="font-normal text-muted-foreground">· estimat {formatDate(addWorkingDays(new Date(), lead.max))}</span>
             </p>
           )}
         </div>
@@ -155,6 +164,8 @@ export function ProductScreen() {
         <p className="text-sm">
           Total {qty} × {formatLei(unit)} = <strong>{formatLei(total)}</strong> {vatLabel}
           {saving > 0 && <span className="font-semibold text-success"> · economisești {formatLei(saving)}</span>}
+          {inCart > 0 && <span className="block text-xs text-muted-foreground">Prețul ține cont și de cele {inCart} perechi din coș.</span>}
+          {next && <span className="block text-xs text-muted-foreground">Încă {next.missing} buc. până la {next.tier.label}.</span>}
         </p>
 
         <p className="text-sm text-muted-foreground">

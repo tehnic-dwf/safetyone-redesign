@@ -65,8 +65,8 @@ export function SiteHeader() {
       <Sheet open={account} onClose={() => setAccount(false)} title="Cont">
         <p className="text-sm">Poți comanda și fără cont: completezi datele o singură dată, la finalizarea comenzii.</p>
       </Sheet>
-      <Sheet open={vatOpen} onClose={() => setVatOpen(false)} title="Cumperi pentru firmă sau pentru tine?">
-        <AudienceChoice onDone={() => setVatOpen(false)} />
+      <Sheet open={vatOpen} onClose={() => setVatOpen(false)} title="Afișare prețuri">
+        <VatChoice onDone={() => setVatOpen(false)} />
       </Sheet>
     </>
   );
@@ -163,28 +163,17 @@ export function GuaranteeBar() {
   );
 }
 
-function AudienceChoice({ onDone }: { onDone?: () => void }) {
-  const { chooseAudience, vat } = useStore();
-  const pick = (v: "fara" | "cu") => { chooseAudience(v); onDone?.(); };
+function VatChoice({ onDone }: { onDone?: () => void }) {
+  const { setVat, vat } = useStore();
+  const pick = (v: "fara" | "cu") => { setVat(v); onDone?.(); };
   return (
     <div className="grid gap-2">
-      <button type="button" aria-pressed={vat === "fara"} onClick={() => pick("fara")} className="min-h-14 rounded-xl bg-foreground px-4 text-left font-bold text-background">
-        Pentru firmă<span className="block text-xs font-normal opacity-80">Prețuri fără TVA</span>
-      </button>
-      <button type="button" aria-pressed={vat === "cu"} onClick={() => pick("cu")} className="min-h-14 rounded-xl border-2 border-foreground px-4 text-left font-bold">
-        Pentru mine<span className="block text-xs font-normal text-muted-foreground">Prețuri cu TVA</span>
-      </button>
+      {(["cu", "fara"] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={vat === v} onClick={() => pick(v)} className={`flex min-h-14 items-center justify-between rounded-xl border-2 border-foreground px-4 font-bold ${vat === v ? "bg-foreground text-background" : ""}`}>
+          {v === "cu" ? "Cu TVA" : "Fără TVA"} {vat === v && <Check className="h-5 w-5" />}
+        </button>
+      ))}
+      <p className="mt-1 text-xs text-muted-foreground">Schimbă doar afișarea prețurilor. Factura pe firmă sau pe persoană fizică o alegi la finalizarea comenzii.</p>
     </div>
-  );
-}
-
-export function AudienceDialog() {
-  const { audienceChosen, chooseAudience, screen } = useStore();
-  if (audienceChosen || !["acasa", "produs", "incaltaminte"].includes(screen)) return null;
-  return (
-    <Sheet open onClose={() => chooseAudience()} title="Cumperi pentru firmă sau pentru tine?">
-      <AudienceChoice />
-      <p className="mt-3 text-xs text-muted-foreground">Poți schimba oricând din eticheta „fără TVA / cu TVA” de sus.</p>
-    </Sheet>
   );
 }

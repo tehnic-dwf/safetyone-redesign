@@ -4,9 +4,8 @@
 const base = import.meta.env.BASE_URL;
 export const img = (file: string) => `${base}prototype/${file}`;
 
-export type Stock = "in_stoc" | "la_comanda" | "epuizat";
-
-export type PriceTier = { min: number; label: string; withVat: number; withoutVat: number };
+import type { PriceTier, Stock, Variant } from "@/lib/commerce";
+export type { PriceTier, Stock };
 
 export const FW65 = {
   code: "FW65",
@@ -20,21 +19,21 @@ export const FW65 = {
     { min: 5, label: "5–19 buc.", withVat: 342.81, withoutVat: 283.32 },
     { min: 20, label: "20+ buc.", withVat: 324.77, withoutVat: 268.41 },
   ] satisfies PriceTier[],
-  // Stock per size is not readable on the site: example values only.
+  // Stock per size is not readable on the site: example values only (ownQty = pieces in own stock).
   sizes: [
-    { size: "37", stock: "in_stoc" },
-    { size: "38", stock: "in_stoc" },
-    { size: "39", stock: "in_stoc" },
-    { size: "40", stock: "in_stoc" },
-    { size: "41", stock: "in_stoc" },
-    { size: "42", stock: "in_stoc" },
-    { size: "43", stock: "in_stoc" },
-    { size: "44", stock: "la_comanda" },
-    { size: "45", stock: "la_comanda" },
-    { size: "46", stock: "epuizat" },
-    { size: "47", stock: "la_comanda" },
-    { size: "48", stock: "epuizat" },
-  ] as { size: string; stock: Stock }[],
+    { size: "37", stock: "in_stoc", ownQty: 12 },
+    { size: "38", stock: "in_stoc", ownQty: 12 },
+    { size: "39", stock: "in_stoc", ownQty: 12 },
+    { size: "40", stock: "in_stoc", ownQty: 12 },
+    { size: "41", stock: "in_stoc", ownQty: 12 },
+    { size: "42", stock: "in_stoc", ownQty: 12 },
+    { size: "43", stock: "in_stoc", ownQty: 12 },
+    { size: "44", stock: "la_comanda", ownQty: 0 },
+    { size: "45", stock: "la_comanda", ownQty: 0 },
+    { size: "46", stock: "indisponibil", ownQty: 0 },
+    { size: "47", stock: "la_comanda", ownQty: 0 },
+    { size: "48", stock: "indisponibil", ownQty: 0 },
+  ] as Variant[],
   standard: "EN ISO 20345:2022 +A1:2024 S3 (SR HRO)",
   description:
     "Proiectat pentru confortul optim al purtătorului, talpa rezistenta la caldura din EVA /cauciuc este foarte durabila. Carambul rezistent la apa combinat cu captuseala interioara respirabila, asigura un confort maxim pentru purtator chiar si atunci cand este purtat pe durate lungi de timp. Potrivit pentru personalul militar si de securitate.",
@@ -73,26 +72,8 @@ export const ACCESSORIES: Accessory[] = [
   { code: "BL120", name: "Sireturi Base Protection 120 cm", image: img("bl120.webp"), withVat: 6.53, withoutVat: 5.4 },
 ];
 
-export const SHIPPING = {
-  freeFromWithoutVat: 2000,
-  easyboxFrom: 17,
-  courierFrom: 22,
-  easyboxRates: ["Colet sub 4kg - 17 lei cu TVA", "Colet intre 4 si 8kg - 22 lei cu TVA"],
-  glsRates: [
-    "Colet sub 5kg - 22 lei cu TVA",
-    "Colet sub 10kg - 26 lei cu TVA",
-    "Colet sub 20kg - 30 lei cu TVA",
-    "Colet sub 30kg - 38 lei cu TVA",
-  ],
-};
-
-export const DELIVERY = {
-  inStockText: "În stoc, livrare în 1–2 zile lucrătoare",
-  onOrderText: "La comandă, livrare în maximum 7 zile lucrătoare",
-};
-
+// Shipping, delivery, COD and OP rules moved to src/lib/commerce/config.ts.
 export const PHONE = "0800 800 047";
-export const OP_DISCOUNT = 0.02;
 
 // ---- Product page extras, read from the live FW65 page on safetyone.ro on 03.12 ----
 
@@ -131,8 +112,6 @@ export const REVIEWS = {
 export const SIMILAR_CODES = ["FC18", "SJ5754", "SJ5746", "FE04"];
 
 export const INSTALLMENTS_HOW = "Alegi numărul de rate pe pagina de plată, în funcție de card.";
-export const COD_LIMIT_TEXT = "Plata la livrare, pentru comenzi de până la 1.000 lei. Peste această sumă, firmele pot plăti prin OP în avans, cu 2% reducere.";
-export const EASYBOX_PAY_TEXT = "Plata la livrare nu e disponibilă la easybox. Plătești online, cu cardul.";
 
 // Inner length in cm for EU 37–48: 24.0 to 31.3 cm, about 0.67 cm per size.
 export const SIZE_GUIDE = Array.from({ length: 12 }, (_, i) => ({ size: String(37 + i), cm: (24 + (i * 7.3) / 11).toFixed(1).replace(".", ",") }));
