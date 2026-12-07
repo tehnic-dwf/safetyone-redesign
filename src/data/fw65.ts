@@ -154,7 +154,7 @@ export const FOOTER = {
 
 export const HOME = {
   heroTitle: "Pregătește echipa pentru sezonul rece",
-  heroText: "Echipamente de iarnă pentru echipele din teren. Livrare din stoc în 1–2 zile lucrătoare.",
+  heroText: "Echipamente de iarnă pentru echipele din teren.",
   // Category sliders: one product photo per card, real items from products.json.
   categoryRows: [
     [

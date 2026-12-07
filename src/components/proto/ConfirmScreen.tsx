@@ -43,7 +43,8 @@ export function ConfirmScreen() {
             {o.ship && <div className="flex justify-between gap-3"><dt>Livrare</dt><dd className="text-right font-semibold">{o.ship}{o.shipCost != null && ` · ${o.shipCost === 0 ? "gratuit" : formatLei(o.shipCost)}`}</dd></div>}
             <div className="flex justify-between gap-3"><dt>Termen</dt><dd className="text-right">{o.delivery}</dd></div>
             {o.pay && <div className="flex justify-between gap-3"><dt>Plată</dt><dd className="text-right font-semibold">{o.pay}</dd></div>}
-            <div className="flex justify-between gap-3 border-t pt-2 text-base"><dt className="font-bold">Total plătit</dt><dd className="font-extrabold">{formatLei(o.grand)}</dd></div>
+            {o.pay?.startsWith("Ordin") && <div className="flex justify-between gap-3"><dt>Status</dt><dd className="text-right font-semibold text-warning-foreground">În așteptarea plății</dd></div>}
+            <div className="flex justify-between gap-3 border-t pt-2 text-base"><dt className="font-bold">{o.pay?.startsWith("Ordin") ? "Total de achitat" : o.pay?.startsWith("Plată la livrare") ? "Total de achitat la livrare" : "Total plătit"}</dt><dd className="font-extrabold">{formatLei(o.grand)}</dd></div>
           </dl>
         </div>
       )}

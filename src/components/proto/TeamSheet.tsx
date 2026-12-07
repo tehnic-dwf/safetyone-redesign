@@ -6,8 +6,6 @@ import { COMMERCE, computeOrder, type CartLine } from "@/lib/commerce";
 import { CATALOG, useStore } from "./store";
 import { Sheet } from "./ui";
 
-// Demo selection shown on first open (sizes 41/42/43 → 12 pieces).
-const DEMO: Record<string, number> = { "41": 3, "42": 4, "43": 5 };
 
 export type TeamPick = { size: string; qty: number };
 
@@ -19,7 +17,7 @@ export function StockBadge({ stock }: { stock: string }) {
 
 export function TeamSheet({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: (picks: TeamPick[]) => void }) {
   const { vat, add } = useStore();
-  const [q, setQ] = useState<Record<string, number>>(DEMO);
+  const [q, setQ] = useState<Record<string, number>>({});
   const set = (s: string, n: number) => setQ((p) => ({ ...p, [s]: Math.max(0, Math.min(999, n)) }));
   const picks = FW65.sizes.filter((s) => (q[s.size] ?? 0) > 0).map((s) => ({ size: s.size, qty: q[s.size]! }));
   // Same calculation as cart and checkout: the selection is priced through computeOrder.

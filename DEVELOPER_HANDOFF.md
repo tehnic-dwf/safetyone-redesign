@@ -119,3 +119,10 @@ The prototype shows how the optimised shop should look and behave. Everything be
 - **Confirmare**: produse și variante, cantitate, livrare, plată, total; „Urmărește comanda” arată un istoric de stări ca referință UX (fără AWB real).
 - **Accesorii cu variantă**: datele pentru SK18 nu conțin mărimi, deci nu am demonstrat alegerea variantei; în magazinul real accesoriile cu mărimi trebuie să ceară varianta înainte de „Adaugă”.
 - **Neimplementate (de construit de programatori)**: liste de echipamente salvate, repetarea comenzilor, gestiune reală de stoc, cerere de ofertă din coș (linkul duce la formularul de ofertă al site-ului), urmărire AWB, imaginea variantei albe la „tunică bucătar albă” (catalogul nu are imagini pe culori), intervalele de preț din filtre afișate după preferința TVA.
+
+## Rămase de construit / validat (ultima rundă a prototipului)
+
+- **Adresă de livrare diferită de facturare.** Checkout-ul are acum o singură adresă. În producție e nevoie de opțiunea „Livrez la altă adresă”, mai ales pentru B2B (factura pe sediul firmei, livrarea pe șantier sau la punct de lucru), cu persoană de contact și telefon proprii pentru livrare.
+- **Reguli comerciale de validat cu SafetyOne** (detalii și statusuri în `COMMERCE_RULES.md`): cumularea pragurilor între mărimi (`tierScope`), plafonul și taxa rambursului, pragul de transport gratuit (și echivalentul cu TVA folosit în mesaj), costurile de transport, capacitatea lockerului, plata cu cardul la locker, reducerea OP 2%, eligibilitatea ratelor, termenele de livrare în stoc / la comandă, stocul pe mărime, tabelul de mărimi.
+- **Integrări simulate în prototip:** căutare și filtre (motorul real SafetyOne), ANAF (preluare date după CUI), lista de lockere easybox, procesatorul de plăți cu cardul și ratele, codurile promoționale, numărul și urmărirea comenzii, emailul de confirmare, stocul live.
+- **Căutare după culoare:** catalogul demo nu are imagini pe variante de culoare; la „tunică bucătar albă” se arată produsul existent ca alternativă. Producția trebuie să indexeze variantele de culoare cu imaginea lor.

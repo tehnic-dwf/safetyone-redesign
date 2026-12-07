@@ -64,6 +64,7 @@ export function CheckoutScreen() {
   const [locker, setLocker] = useState<string | null>(null);
   const [pay, setPay] = useState<PayMethod | null>(null);
   const [openSum, setOpenSum] = useState(false);
+  const [openPaySum, setOpenPaySum] = useState(false);
   const [busy, setBusy] = useState(false);
   const t = useTotals({ ship, pay, buyer: type });
 
@@ -103,7 +104,7 @@ export function CheckoutScreen() {
       <div className="rounded-xl bg-muted">
         <div className="flex items-center gap-2 p-2 pl-3">
           <button type="button" onClick={() => setOpenSum((v) => !v)} aria-expanded={openSum} className="flex h-11 min-w-0 flex-1 items-center gap-1 text-left text-sm">
-            <span className="min-w-0 leading-tight"><span className="block font-bold">Total {formatLei(t.grand)}{t.shipping === null ? " (fără transport)" : ""}</span><span className="block">{t.count} produse</span></span><ChevronDown className={`h-4 w-4 shrink-0 ${openSum ? "rotate-180" : ""}`} />
+            <span className="min-w-0 leading-tight"><span className="block font-bold">Total {formatLei(t.grand)}{t.shipping === null ? " (fără transport)" : ""}</span><span className="block">{t.count} {t.count === 1 ? "produs" : "produse"}</span></span><ChevronDown className={`h-4 w-4 shrink-0 ${openSum ? "rotate-180" : ""}`} />
           </button>
           <VatToggle />
         </div>
@@ -185,7 +186,11 @@ export function CheckoutScreen() {
 
       {step === 3 && (
         <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[430px] border-t bg-background p-3 shadow-[0_-8px_24px_-12px_oklch(0_0_0/0.25)]">
-          <Summary t={t} />
+          <button type="button" onClick={() => setOpenPaySum((v) => !v)} aria-expanded={openPaySum} className="flex h-11 w-full items-center justify-between gap-2 text-left">
+            <span className="font-bold">Total de plată {formatLei(t.grand)}{t.shipping === null ? " (fără transport)" : ""}</span>
+            <span className="flex shrink-0 items-center gap-1 text-sm font-semibold underline">Detalii <ChevronDown className={`h-4 w-4 ${openPaySum ? "rotate-180" : ""}`} /></span>
+          </button>
+          {openPaySum && <div className="max-h-[40vh] overflow-y-auto border-t pt-2"><Summary t={t} /></div>}
           <button type="button" disabled={!pay || busy} onClick={place} className="mt-3 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground disabled:opacity-60">
             {busy ? <><Loader2 className="h-5 w-5 animate-spin" /> Se procesează…</> : pay ? `Plasează comanda · ${formatLei(t.grand)}` : "Alege metoda de plată"}
           </button>

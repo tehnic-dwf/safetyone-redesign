@@ -56,7 +56,7 @@ export function ResultsScreen() {
                   ))}
                 </ul>
                 {r.pending.includes("culoare") && (
-                  <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-xs">Culoarea o alegi pe pagina produsului, unde vezi toate variantele disponibile.</p>
+                  <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-xs">Nu avem imaginea acestei culori. Îți arătăm mai jos produsele potrivite ca alternativă; culoarea o alegi pe pagina produsului.</p>
                 )}
               </div>
             )}
@@ -75,7 +75,7 @@ export function ResultsScreen() {
 
             {others.length > 0 && (
               <section aria-label="Alte produse" className="space-y-2">
-                {footwear.length > 0 && <h2 className="pt-2 text-lg font-bold">Alte produse potrivite</h2>}
+                {(footwear.length > 0 || r.pending.includes("culoare")) && <h2 className="pt-2 text-lg font-bold">{r.pending.includes("culoare") ? "Alternative în altă culoare" : "Alte produse potrivite"}</h2>}
                 {footwear.length === 0 && <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{others.length}</span> {others.length === 1 ? "produs" : "produse"}</p>}
                 <ul className="grid grid-cols-2 gap-2">
                   {others.map((o) => (

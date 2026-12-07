@@ -14,7 +14,7 @@ export function shipOptions(productsWithout: number, pieces: number): ShipOption
     .map((s) => {
       const tooBig = s.locker && pieces > COMMERCE.lockerMaxPieces;
       const o: ShipOption = { id: s.id, label: s.label, locker: s.locker, cost: free ? 0 : s.costWithVat, available: !tooBig };
-      if (tooBig) o.reason = `Pentru comenzi de până la ${COMMERCE.lockerMaxPieces} produse`;
+      if (tooBig) o.reason = `Pentru comenzi de până la ${COMMERCE.lockerMaxPieces} bucăți`;
       return o;
     })
     .sort((a, b) => a.cost - b.cost);

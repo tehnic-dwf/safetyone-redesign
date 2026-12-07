@@ -12,6 +12,8 @@ export const COMMERCE = {
   tierScope: "MODEL_AGGREGATED" as TierScope,
   /** reference: free shipping from 2.000 lei without VAT (products after discounts). */
   freeShippingFromWithoutVat: 2000,
+  /** reference: the same threshold shown with VAT (2.000 + 21%), used only for the "Mai ai X lei" message. */
+  freeShippingFromWithVat: 2420,
   /** reference ("1–2 zile lucrătoare" in stock, "maximum 7" on order); not validated. */
   lead: {
     inStock: { min: 1, max: 2 } as LeadTime,

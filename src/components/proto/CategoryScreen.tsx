@@ -15,7 +15,7 @@ const GROUPS: { key: FilterKey; title: string; open: boolean }[] = [
   { key: "size", title: "Mărime", open: true },
   { key: "type", title: "Tip", open: false },
   { key: "price", title: "Preț / buc. fără TVA", open: false },
-  { key: "esd", title: "Antistatic (ESD)", open: false },
+  { key: "esd", title: "ESD", open: false },
   { key: "season", title: "Sezon", open: false },
   { key: "material", title: "Material", open: false },
   { key: "brand", title: "Brand", open: false },

@@ -24,7 +24,7 @@ export function CartScreen() {
 
   return (
     <main className="space-y-4 px-4 pb-32 pt-4">
-      <h1 className="text-2xl font-bold">Coșul tău <span className="text-base font-normal text-muted-foreground">({t.count} produse)</span></h1>
+      <h1 className="text-2xl font-bold">Coșul tău <span className="text-base font-normal text-muted-foreground">({t.count} {t.count === 1 ? "produs" : "produse"})</span></h1>
       <FreeShippingBar />
       <DeliveryLine lead={t.lead} date={t.date} />
 
@@ -91,7 +91,7 @@ export function CartScreen() {
           <p className="text-xs text-muted-foreground">{totalLabel(t.shipping)}</p>
           <p className="text-lg font-extrabold">{formatLei(t.grand)}</p>
         </div>
-        <button type="button" onClick={() => go("checkout")} className="h-12 shrink-0 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Continuă spre livrare</button>
+        <button type="button" onClick={() => go("checkout")} className="h-12 shrink-0 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Finalizează comanda</button>
       </div>
     </main>
   );

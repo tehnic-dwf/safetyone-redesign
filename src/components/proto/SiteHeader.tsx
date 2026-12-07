@@ -45,7 +45,7 @@ export function SiteHeader() {
           <a href="https://www.safetyone.ro/login" aria-label="Contul meu" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
             <User className="h-5 w-5" />
           </a>
-          <button type="button" onClick={() => go("cos")} aria-label={`Coș, ${count} produse`} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10">
+          <button type="button" onClick={() => go("cos")} aria-label={`Coș, ${count} ${count === 1 ? "produs" : "produse"}`} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10">
             <ShoppingCart className="h-5 w-5" />
             {count > 0 && (
               <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">{count}</span>

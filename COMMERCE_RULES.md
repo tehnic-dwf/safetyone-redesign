@@ -12,6 +12,7 @@ Status: VALIDATED = confirmed by SafetyOne · ASSUMPTION = read on safetyone.ro,
 | Card bulk price without VAT | with-VAT bulk / 1,21, stored once | calculated | DEMO |
 | Tier scope | `MODEL_AGGREGATED` (alternative `SKU_INDIVIDUAL`) | — | TO_VALIDATE |
 | Free shipping | from 2.000 lei without VAT, products after discounts | site | ASSUMPTION |
+| Free shipping message with VAT | remaining shown against 2.420 lei with VAT when the display is with VAT | calculated (2.000 + 21%) | TO_VALIDATE |
 | Easybox / GLS Locker / Curier GLS | 17 / 17 / 22 lei with VAT | site (GLS Locker not published) | ASSUMPTION / DEMO / ASSUMPTION |
 | Locker capacity | max 10 pieces (inclusive) | — | DEMO |
 | COD fee | 5,50 lei with VAT | site | ASSUMPTION |

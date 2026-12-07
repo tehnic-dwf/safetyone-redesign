@@ -54,7 +54,7 @@ export function AddedSheet({ open, onClose, picks }: { open: boolean; onClose: (
         </div>
       )}
       <p className="mt-3 flex justify-between text-sm">
-        <span>Subtotal coș ({t.count} produse)</span>
+        <span>Subtotal coș ({t.count} {t.count === 1 ? "produs" : "produse"})</span>
         <strong>{formatLei(w ? t.productsWith : t.productsWithout)} {w ? "cu TVA" : "fără TVA"}</strong>
       </p>
       <div className="mt-3"><FreeShippingBar /></div>

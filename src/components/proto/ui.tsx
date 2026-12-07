@@ -40,9 +40,11 @@ export function CheckoutHeader() {
 }
 
 export function FreeShippingBar() {
-  const { remaining, free } = useTotals();
+  const { remaining: remainingWithout, free, productsWith } = useTotals();
+  const { vat } = useStore();
+  const remaining = vat === "cu" ? Math.max(0, Math.round((COMMERCE.freeShippingFromWithVat - productsWith) * 100) / 100) : remainingWithout;
   const T = COMMERCE.freeShippingFromWithoutVat;
-  const pct = Math.min(100, ((T - remaining) / T) * 100);
+  const pct = Math.min(100, ((T - remainingWithout) / T) * 100);
   return (
     <div className="rounded-xl bg-muted p-3">
       <p className="text-sm font-medium">
@@ -50,7 +52,7 @@ export function FreeShippingBar() {
           <>✓ Ai transport gratuit</>
         ) : (
           <>
-            Mai ai <strong>{formatLei(remaining)}</strong> + TVA până la transport gratuit
+            Mai ai <strong>{formatLei(remaining)}</strong>{vat === "cu" ? " cu TVA" : " + TVA"} până la transport gratuit
           </>
         )}
       </p>
