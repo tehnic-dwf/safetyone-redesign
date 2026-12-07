@@ -1,6 +1,7 @@
 import { FOOTWEAR, type CatalogItem } from "@/data/catalog";
 import { FW65, type PriceTier } from "@/data/fw65";
 import { formatLei } from "@/lib/pricing";
+import { cardPrice } from "@/lib/commerce";
 import { useStore } from "./store";
 
 export type CardItem = CatalogItem & { internal?: boolean; note?: string };
@@ -27,8 +28,9 @@ export const byCodes = (codes: string[]) => codes.map((c) => ALL_FOOTWEAR.find((
 
 export function ProductCard({ item, className = "" }: { item: CardItem; className?: string }) {
   const { vat, go } = useStore();
-  const unit = vat === "cu" ? item.withVat : item.withoutVat;
-  const bulk = vat === "fara" ? `${formatLei(item.bulk.withoutVat)} fără TVA` : `${formatLei(item.bulk.withVat)} cu TVA`;
+  const p = cardPrice(item, vat);
+  const unit = p.unit;
+  const bulk = `${formatLei(p.bulk)} ${vat === "fara" ? "fără TVA" : "cu TVA"}`;
   const body = (
     <>
       <img src={item.image} alt="" width={300} height={300} loading="lazy" className="aspect-square w-full rounded-lg bg-white object-contain" />

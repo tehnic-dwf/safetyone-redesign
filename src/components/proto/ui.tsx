@@ -9,7 +9,7 @@ export function VatToggle() {
   const { vat, setVat } = useStore();
   return (
     <div role="group" aria-label="Afișare prețuri" className="flex h-11 shrink-0 rounded-full bg-muted p-1 text-xs font-semibold">
-      {(["fara", "cu"] as const).map((v) => (
+      {(["cu", "fara"] as const).map((v) => (
         <button
           key={v}
           type="button"
@@ -17,7 +17,7 @@ export function VatToggle() {
           onClick={() => setVat(v)}
           className={`min-w-16 rounded-full px-2 transition-colors ${vat === v ? "bg-foreground text-background" : "text-muted-foreground"}`}
         >
-          {v === "fara" ? "fără TVA" : "cu TVA"}
+          {v === "fara" ? "Fără TVA" : "Cu TVA"}
         </button>
       ))}
     </div>

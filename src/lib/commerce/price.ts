@@ -47,3 +47,8 @@ export function toNextTier(tiers: readonly PriceTier[], qty: number) {
 export function savingPercent(base: number, price: number) {
   return Math.round(((base - price) / base) * 100);
 }
+
+/** Price shown on a product card: 1 piece, plus the largest-quantity price. */
+export function cardPrice(item: { withVat: number; withoutVat: number; bulk: { min: number; withVat: number; withoutVat: number } }, vat: VatMode) {
+  return { unit: pick(item, vat), bulk: pick(item.bulk, vat), bulkMin: item.bulk.min };
+}

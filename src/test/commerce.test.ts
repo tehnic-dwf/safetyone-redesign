@@ -69,3 +69,17 @@ describe("commerce rules", () => {
     expect(t.grand).toBe(Math.round((t.productsWith + 17) * 100) / 100);
   });
 });
+
+describe("same FW65 price on every screen", () => {
+  it("card (home + list), product page and cart agree at both VAT settings", async () => {
+    const { FW65_ITEM } = await import("@/components/proto/Cards");
+    const { cardPrice, linePrice } = await import("@/lib/commerce");
+    for (const vat of ["cu", "fara"] as const) {
+      const card = cardPrice(FW65_ITEM, vat).unit;
+      const pdp = linePrice(FW65.tiers, 1, vat).unit;
+      const o = order([fw("42", 1)]).lines[0]!;
+      expect(card).toBe(pdp);
+      expect(vat === "cu" ? o.unitWith : o.unitWithout).toBe(pdp);
+    }
+  });
+});
