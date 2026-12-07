@@ -100,7 +100,7 @@ Scopul este să arăt clar cum trebuie să arate și să se comporte descoperire
 
 ## DEVELOPER_HANDOFF.md
 Câte o secțiune pentru fiecare funcționalitate:
-- problema;
+- problema din audit, descrisă în cuvinte, fără procente și fără date GA4;
 - soluția din prototip;
 - comportamentul în magazinul real;
 - ce e simulat;
