@@ -114,10 +114,11 @@ Câte o secțiune pentru fiecare funcționalitate:
 - Căutările populare sunt demonstrative.
 
 ## Completări aprobate
-1. **Filtre demonstrative în panou:** ESD, Sezon, Material, Brand, Culoare, Disponibilitate, adaptate fiecărei categorii.
+1. **Filtre demonstrative în panou:** ESD, Sezon, Material, Brand, Culoare, Disponibilitate, adaptate fiecărei categorii. Arată exact ca filtrele finale, nu dezactivate.
    - Culoarea și mărimea funcționează pe datele reale.
-   - Celelalte apar într-un grup marcat vizual ca exemplu de structură, inactiv. Nu atribui niciunui produs real ESD, sezon sau material.
-   - Totul e documentat în DEVELOPER_HANDOFF.md.
+   - Celelalte filtre simulează interacțiunea pentru câteva exemple: valoarea se bifează, apare eticheta activă, iar numărul și lista se actualizează.
+   - Nu atribui niciunui produs real certificări sau caracteristici neconfirmate.
+   - Datele demonstrative și limitările sunt explicate separat în DEVELOPER_HANDOFF.md.
 2. **Două căutări complexe demonstrative,** cu etichete de atribute deasupra rezultatelor (de exemplu „Bocanci · S3 · Mărimea 42”), fiecare cu „×”:
    - „bocanci S3 42”: tip, clasă exactă și mărime;
    - „tunică bucătar albă”: tip, domeniu și culoare.
