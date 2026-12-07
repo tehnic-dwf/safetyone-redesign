@@ -1,5 +1,5 @@
 import { Check, Plus } from "lucide-react";
-import { ACCESSORIES } from "@/data/fw65";
+import { ACCESSORIES, FW65 } from "@/data/fw65";
 import { formatLei, orderAccessories } from "@/lib/pricing";
 import { useStore, useTotals } from "./store";
 import { FreeShippingBar, Sheet } from "./ui";
@@ -27,33 +27,44 @@ export function AccessoryRow({ code, compact, onAdded }: { code: string; compact
   );
 }
 
-export function AddedSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function AddedSheet({ open, onClose, picks }: { open: boolean; onClose: () => void; picks?: { size: string; qty: number }[] | undefined }) {
   const { go, vat } = useStore();
   const t = useTotals();
-  const last = t.priced.find((l) => l.size);
-  const picks = orderAccessories(ACCESSORIES, t.remaining).slice(0, 3);
+  const fw = t.priced.filter((l) => l.code === FW65.code);
+  const last = fw.at(-1);
+  const w = vat === "cu";
+  const shown = picks && picks.length ? picks : last ? [{ size: last.size!, qty: last.qty }] : [];
+  const pieces = shown.reduce((n, p) => n + p.qty, 0);
+  const sum = shown.reduce((s, p) => { const l = fw.find((x) => x.size === p.size); return s + (l ? (w ? l.unitWith : l.unitWithout) * p.qty : 0); }, 0);
+  const picksAcc = orderAccessories(ACCESSORIES, t.remaining).slice(0, 3);
   return (
     <Sheet open={open} onClose={onClose} title="Adăugat în coș">
       {last && (
-        <div className="flex items-center gap-3 rounded-xl border p-2">
+        <div className="flex items-start gap-3 rounded-xl border p-2">
           <img src={last.image} alt="" width={64} height={64} className="h-16 w-16 rounded-lg bg-white object-contain" />
-          <div className="min-w-0 text-sm">
-            <p className="flex items-center gap-1 font-semibold text-success"><Check className="h-4 w-4" /> {last.name}</p>
-            <p className="text-muted-foreground">Mărime {last.size} · {last.qty} buc.</p>
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="flex items-center gap-1 font-semibold text-success"><Check className="h-4 w-4 shrink-0" /> <span className="line-clamp-2">{last.name}</span></p>
+            {shown.length === 1 ? (
+              <p className="text-muted-foreground">Mărime {shown[0]!.size} · {shown[0]!.qty} buc.</p>
+            ) : (
+              <p className="text-muted-foreground">{shown.map((p) => `${p.size} × ${p.qty}`).join(" · ")}</p>
+            )}
+            <p className="mt-1 flex justify-between"><span>{pieces} buc. adăugate</span><strong>{formatLei(sum)}</strong></p>
           </div>
         </div>
       )}
       <p className="mt-3 flex justify-between text-sm">
         <span>Subtotal coș ({t.count} produse)</span>
-        <strong>{formatLei(vat === "cu" ? t.productsWith : t.productsWithout)} {vat === "cu" ? "cu TVA" : "fără TVA"}</strong>
+        <strong>{formatLei(w ? t.productsWith : t.productsWithout)} {w ? "cu TVA" : "fără TVA"}</strong>
       </p>
       <div className="mt-3"><FreeShippingBar /></div>
-      <h3 className="mt-4 text-sm font-bold">Se potrivesc cu bocancii</h3>
-      <ul className="divide-y">{picks.map((a) => <AccessoryRow key={a.code} code={a.code} compact />)}</ul>
       <div className="mt-4 grid gap-2">
-        <button type="button" onClick={() => go("cos")} className="h-14 rounded-xl bg-primary font-bold text-primary-foreground">Vezi coșul</button>
+        <button type="button" onClick={() => go("checkout")} className="h-14 rounded-xl bg-primary font-bold text-primary-foreground">Finalizează comanda</button>
+        <button type="button" onClick={() => go("cos")} className="h-12 rounded-xl border-2 border-foreground font-bold">Vezi coșul</button>
         <button type="button" onClick={onClose} className="h-11 text-sm font-semibold underline underline-offset-4">Continuă cumpărăturile</button>
       </div>
+      <h3 className="mt-4 text-sm font-bold">Se potrivesc cu bocancii</h3>
+      <ul className="divide-y">{picksAcc.map((a) => <AccessoryRow key={a.code} code={a.code} compact />)}</ul>
     </Sheet>
   );
 }

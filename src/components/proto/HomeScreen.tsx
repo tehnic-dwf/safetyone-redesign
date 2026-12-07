@@ -13,10 +13,10 @@ export function HomeScreen() {
   const top: CardItem[] = [FW65_ITEM, ...byCodes(HOME.recommended)];
   return (
     <main>
-      <section className="relative isolate flex min-h-[420px] flex-col justify-end overflow-hidden bg-ink text-white">
+      <section className="relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden bg-ink text-white">
         <img src={img("hero.webp")} alt="Echipă în echipament de protecție pe șantier" width={1920} height={720} fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover object-[85%_center]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/75 to-transparent" />
-        <div className="px-4 pb-6 pt-40">
+        <div className="px-4 pb-5 pt-24">
           <h1 className="text-3xl font-extrabold leading-tight">{HOME.heroTitle}</h1>
           <p className="mt-2 text-sm text-white/90">{HOME.heroText}</p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -27,8 +27,8 @@ export function HomeScreen() {
       </section>
 
       <CartShortcut />
-      <PartnersSection />
       <CategoriesSection />
+      <PartnersSection />
       <RecentlyViewed />
 
       <section aria-labelledby="top-h" className="px-4 pt-8">

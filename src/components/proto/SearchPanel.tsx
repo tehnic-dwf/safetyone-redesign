@@ -149,7 +149,7 @@ export function SearchBox() {
 
       {open && (
         <div id="so-search-panel" ref={panel} role="listbox" aria-label="Rezultate căutare" className="absolute inset-x-0 top-full flex h-[calc(100dvh-7.5rem)] flex-col bg-background text-foreground shadow-xl">
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-28">
             {loading && (
               <p className="flex items-center gap-2 pt-3 text-sm text-muted-foreground" role="status"><Loader2 className="h-4 w-4 animate-spin" /> Se caută…</p>
             )}

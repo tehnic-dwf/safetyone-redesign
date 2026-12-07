@@ -111,3 +111,11 @@ The prototype shows how the optimised shop should look and behave. Everything be
 ## Verification
 - **Automated:** tests in `src/test`.
 - **Browser:** the 22 acceptance scenarios were checked at 375 px, and horizontal overflow was checked at 320, 375, 390 and 430 px.
+
+## Etapa finală — Purchase Experience (prototip)
+
+- **Comandă pentru echipă** (`TeamSheet.tsx`): bottom sheet pe PDP FW65, cantitate pe fiecare mărime, prețul calculat prin `computeOrder` (aceeași regulă ca în coș/checkout). Selecția demonstrativă la prima deschidere: 41×3, 42×4, 43×5. Stocurile pe mărime sunt ilustrative. Cumularea cantităților între mărimi urmează `COMMERCE.tierScope` și rămâne de confirmat cu SafetyOne; mesajul „Combină mărimile” apare doar în modul `MODEL_AGGREGATED`.
+- **Coș**: liniile aceluiași model sunt grupate (mărime × cantitate, total bucăți, economie). Codul promoțional e doar interfață: orice cod primește „nu este valid”; validarea reală trebuie construită.
+- **Confirmare**: produse și variante, cantitate, livrare, plată, total; „Urmărește comanda” arată un istoric de stări ca referință UX (fără AWB real).
+- **Accesorii cu variantă**: datele pentru SK18 nu conțin mărimi, deci nu am demonstrat alegerea variantei; în magazinul real accesoriile cu mărimi trebuie să ceară varianta înainte de „Adaugă”.
+- **Neimplementate (de construit de programatori)**: liste de echipamente salvate, repetarea comenzilor, gestiune reală de stoc, cerere de ofertă din coș (linkul duce la formularul de ofertă al site-ului), urmărire AWB, imaginea variantei albe la „tunică bucătar albă” (catalogul nu are imagini pe culori), intervalele de preț din filtre afișate după preferința TVA.

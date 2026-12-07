@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, ChevronDown, Loader2 } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, Loader2 } from "lucide-react";
 import { COMMERCE, leadDaysText } from "@/lib/commerce";
 import { formatDate, formatLei } from "@/lib/pricing";
 import { useStore, useTotals, type PayMethod, type ShipMethod } from "./store";
@@ -79,7 +79,12 @@ export function CheckoutScreen() {
   const place = () => {
     if (busy) return;
     setBusy(true);
-    sessionStorage.setItem("so-proto-order", JSON.stringify({ grand: t.grand, count: t.count, delivery: deliveryText }));
+    sessionStorage.setItem("so-proto-order", JSON.stringify({
+      grand: t.grand, count: t.count, delivery: deliveryText,
+      ship: isLocker ? `${shipInfo?.label ?? ""}${locker ? ` · ${locker}` : ""}` : shipInfo?.label ?? "",
+      shipCost: t.shipping, pay: pay === "ramburs" ? "Plată la livrare (ramburs)" : pay === "card" ? "Card online" : "Ordin de plată în avans",
+      lines: t.priced.map((l) => ({ name: l.name, code: l.code, size: l.size, qty: l.qty })),
+    }));
     window.setTimeout(() => {
       clear();
       go("confirmare");
@@ -116,7 +121,7 @@ export function CheckoutScreen() {
             <button key={v} type="button" aria-pressed={type === v} onClick={() => setType(v)} className={`h-11 rounded-full ${type === v ? "bg-foreground text-background" : ""}`}>{v === "pj" ? "Firmă" : "Persoană fizică"}</button>
           ))}
         </div>
-        <p className="mb-3 text-xs text-muted-foreground">Comandă fără cont.</p>
+        <p className="mb-3 flex items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm font-semibold text-success"><CheckCircle2 className="h-4 w-4 shrink-0" />Comanzi fără cont, doar cu datele de livrare.</p>
         <div className="space-y-3">
           {type === "pj" && (
             <>
@@ -140,7 +145,7 @@ export function CheckoutScreen() {
             <Field label="Județ" name="county" autoComplete="address-level1" value={f.county} onChange={set("county")} />
           </div>
           <Field label="Cod poștal" name="postal" inputMode="numeric" autoComplete="postal-code" value={f.postal} onChange={set("postal")} />
-          <button type="button" onClick={() => setStep(2)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background">Continuă</button>
+          <button type="button" onClick={() => setStep(2)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background">Continuă spre livrare</button>
         </div>
       </Step>
 
@@ -166,7 +171,7 @@ export function CheckoutScreen() {
             </fieldset>
           )}
           <p className="text-xs text-muted-foreground">Adresa scrisă la pasul 1 rămâne și se folosește pentru facturare.</p>
-          <button type="button" disabled={ship === null || (isLocker && !locker)} onClick={() => setStep(3)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background disabled:opacity-40">Continuă</button>
+          <button type="button" disabled={ship === null || (isLocker && !locker)} onClick={() => setStep(3)} className="h-12 w-full rounded-xl bg-foreground font-bold text-background disabled:opacity-40">Continuă spre plată</button>
         </div>
       </Step>
 

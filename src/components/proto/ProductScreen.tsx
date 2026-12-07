@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Minus, Phone, Plus, RotateCcw, Ruler, Truck, Wallet } from "lucide-react";
+import { Ban, Check, ChevronDown, Clock, Users, Minus, Phone, Plus, RotateCcw, Ruler, Truck, Wallet } from "lucide-react";
 import { ACCESSORIES, FW65, INSTALLMENTS_HOW, PHONE, REVIEWS, SIMILAR_CODES, SIZE_GUIDE, SIZE_HOW } from "@/data/fw65";
 import { savingPercent } from "@/lib/catalog";
 import { formatDate, formatLei } from "@/lib/pricing";
@@ -11,6 +11,7 @@ import { Benefits, Breadcrumb, Reviews, SpecsTable } from "./ProductDetails";
 import { ProductCard, byCodes } from "./Cards";
 import { Footer } from "./Footer";
 import { Sheet } from "./ui";
+import { TeamSheet, type TeamPick } from "./TeamSheet";
 
 export function ProductScreen() {
   const { vat, add, lines } = useStore();
@@ -21,6 +22,8 @@ export function ProductScreen() {
   const [showShip, setShowShip] = useState(false);
   const [guide, setGuide] = useState(false);
   const [added, setAdded] = useState(false);
+  const [team, setTeam] = useState(false);
+  const [picks, setPicks] = useState<TeamPick[] | undefined>();
   const [sticky, setSticky] = useState(false);
   const ctaRef = useRef<HTMLButtonElement>(null);
   const sizesRef = useRef<HTMLDivElement>(null);
@@ -54,6 +57,7 @@ export function ProductScreen() {
       return;
     }
     add(FW65.code, qty, size);
+    setPicks(undefined);
     setAdded(true);
   };
   const ctaLabel = size ? "Adaugă în coș" : "Alege mărimea";
@@ -132,15 +136,20 @@ export function ProductScreen() {
                   type="button"
                   disabled={out}
                   aria-pressed={size === s.size}
-                  aria-label={out ? `${s.size} indisponibil` : s.size}
+                  aria-label={out ? `${s.size} indisponibil` : s.stock === "la_comanda" ? `${s.size} la comandă` : `${s.size} în stoc`}
                   onClick={() => setSize(s.size)}
                   className={`h-11 rounded-lg border text-sm font-semibold ${out ? "cursor-not-allowed border-dashed text-muted-foreground line-through opacity-60" : size === s.size ? "border-foreground bg-foreground text-background" : "border-border"}`}
                 >
-                  {s.size}
+                  <span className="relative">{s.size}{s.stock === "la_comanda" && <Clock aria-hidden className="absolute -right-3 -top-1.5 h-3 w-3" />}</span>
                 </button>
               );
             })}
           </div>
+          <ul aria-label="Legendă disponibilitate" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <li className="flex items-center gap-1"><span className="h-3 w-3 rounded-sm border border-foreground" />În stoc</li>
+            <li className="flex items-center gap-1"><Clock className="h-3 w-3" />La comandă</li>
+            <li className="flex items-center gap-1"><Ban className="h-3 w-3" /><span className="line-through">Indisponibil</span></li>
+          </ul>
           {chosen && lead && (
             <p className={`mt-2 flex items-center gap-1.5 text-sm font-semibold ${fromStock ? "text-success" : "text-warning-foreground"}`}>
               <Check className="h-4 w-4" />
@@ -161,12 +170,19 @@ export function ProductScreen() {
           </button>
         </div>
 
-        <p className="text-sm">
-          Total {qty} × {formatLei(unit)} = <strong>{formatLei(total)}</strong> {vatLabel}
-          {saving > 0 && <span className="font-semibold text-success"> · economisești {formatLei(saving)}</span>}
-          {inCart > 0 && <span className="block text-xs text-muted-foreground">Prețul ține cont și de cele {inCart} perechi din coș.</span>}
-          {next && <span className="block text-xs text-muted-foreground">Încă {next.missing} buc. până la {next.tier.label}.</span>}
-        </p>
+        <dl className="rounded-xl bg-muted p-3 text-sm" aria-live="polite">
+          <div className="flex justify-between"><dt>Prag activ</dt><dd className="font-semibold">{FW65.tiers[active]!.label}</dd></div>
+          <div className="flex justify-between"><dt>Preț unitar</dt><dd className="font-semibold">{formatLei(unit)}</dd></div>
+          {saving > 0 && <div className="flex justify-between font-semibold text-success"><dt>Economisești</dt><dd>{formatLei(saving)}</dd></div>}
+          <div className="mt-1 flex justify-between border-t pt-1.5 text-base"><dt>Total {qty} buc.</dt><dd className="font-extrabold">{formatLei(total)} <span className="text-xs font-normal text-muted-foreground">{vatLabel}</span></dd></div>
+          {inCart > 0 && <p className="mt-1 text-xs text-muted-foreground">Prețul ține cont și de cele {inCart} perechi din coș.</p>}
+          {next && <p className="mt-1 text-xs text-muted-foreground">Încă {next.missing} buc. până la {next.tier.label}.</p>}
+        </dl>
+
+        <button type="button" onClick={() => setTeam(true)} className="flex min-h-12 w-full items-center gap-3 rounded-xl border-2 border-dashed border-foreground/40 px-3 text-left text-sm">
+          <Users className="h-5 w-5 shrink-0" />
+          <span><strong>Comanzi pentru echipă?</strong> <span className="underline underline-offset-4">Alege mai multe mărimi</span></span>
+        </button>
 
         <p className="text-sm text-muted-foreground">
           Altă cantitate?{" "}
@@ -183,15 +199,13 @@ export function ProductScreen() {
           </li>
         </ul>
 
-
-        <div className="flex items-start gap-2 text-sm text-muted-foreground">
-          <Truck className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>Livrare prin GLS sau Sameday Easybox.</span>
-        </div>
       </section>
 
       <div className="mt-8 space-y-8 px-4">
-        <SpecsTable />
+        <details className="group rounded-xl border px-3 [&_h2]:sr-only">
+          <summary className="flex h-14 cursor-pointer list-none items-center justify-between font-bold">Specificații tehnice <ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" /></summary>
+          <div className="pb-3"><SpecsTable /></div>
+        </details>
         <section aria-labelledby="acc">
           <h2 id="acc" className="text-lg font-bold">Accesorii potrivite</h2>
           <ul className="divide-y">{ACCESSORIES.map((a) => <AccessoryRow key={a.code} code={a.code} onAdded={() => setAdded(true)} />)}</ul>
@@ -209,11 +223,11 @@ export function ProductScreen() {
         <p className="mt-2 text-sm">{INSTALLMENTS_HOW}</p>
       </Sheet>
 
-      {sticky && (
+      {sticky && !team && !added && (
         <div className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[430px] items-center gap-3 border-t bg-background/95 p-3 backdrop-blur animate-in slide-in-from-bottom">
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="text-base font-extrabold">{formatLei(unit)}<span className="text-xs font-normal text-muted-foreground"> / buc. {vatLabel}</span></p>
-            <p className="truncate text-xs text-muted-foreground">{size ? `Mărime ${size} · ${qty} buc.` : "Mărime neselectată"}</p>
+            <p className="text-base font-extrabold">{formatLei(size ? total : unit)}<span className="text-xs font-normal text-muted-foreground"> {size ? "" : " / buc."} {vatLabel}</span></p>
+            <p className="truncate text-xs text-muted-foreground">{size ? `Mărime ${size} · ${qty} buc. · total ${formatLei(total)}` : "Mărime neselectată"}</p>
           </div>
           <button type="button" onClick={onAdd} className="h-12 shrink-0 rounded-xl bg-primary px-5 font-bold text-primary-foreground">{ctaLabel}</button>
         </div>
@@ -221,17 +235,25 @@ export function ProductScreen() {
 
       <Sheet open={guide} onClose={() => setGuide(false)} title="Ghid mărimi">
         <table className="w-full text-sm">
-          <thead><tr className="border-b text-left"><th className="py-2">Mărime EU</th><th>Lungime interioară (cm)</th></tr></thead>
+          <thead><tr className="border-b text-left"><th className="py-2">Mărime EU</th><th>Lungime interioară bocanc (cm)</th></tr></thead>
           <tbody>
             {SIZE_GUIDE.map((s) => (
               <tr key={s.size} className="border-b"><td className="py-2 font-semibold">{s.size}</td><td>{s.cm}</td></tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-4 text-sm">{SIZE_HOW}</p>
+        <div className="mt-4 space-y-2 rounded-xl bg-muted p-3 text-sm">
+          <p className="font-bold">Cum alegi mărimea</p>
+          <ol className="list-decimal space-y-1 pl-5">
+            <li>{SIZE_HOW.replace(/^Cum măsori: /, "Măsoară lungimea piciorului ").replace(/\.$/, "")}, cu șoseta pe care o porți la lucru.</li>
+            <li>Compară cu coloana „Lungime interioară”: aceasta este lungimea din interiorul bocancului, nu lungimea piciorului.</li>
+            <li>Alege mărimea a cărei lungime interioară este puțin mai mare decât piciorul tău. Dacă ești între două mărimi, sună-ne gratuit la {PHONE}.</li>
+          </ol>
+        </div>
       </Sheet>
 
-      <AddedSheet open={added} onClose={() => setAdded(false)} />
+      <TeamSheet open={team} onClose={() => setTeam(false)} onAdded={(p) => { setTeam(false); setPicks(p); setAdded(true); }} />
+      <AddedSheet open={added} onClose={() => setAdded(false)} picks={picks} />
     </main>
   );
 }

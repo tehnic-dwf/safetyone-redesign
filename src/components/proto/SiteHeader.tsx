@@ -117,7 +117,7 @@ export function SiteHeader() {
 export function GuaranteeBar() {
   const items = ["Retur 30 de zile", "Plata la livrare"];
   return (
-    <ul aria-label="Garanții" className="flex gap-4 overflow-x-auto whitespace-nowrap border-b bg-primary/15 px-3 py-1.5 text-xs font-semibold [scrollbar-width:none]">
+    <ul aria-label="Garanții" className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 whitespace-nowrap border-b bg-primary/15 px-2 py-1.5 text-[11px] font-semibold">
       {items.map((t) => (
         <li key={t} className="flex shrink-0 items-center gap-1"><Check className="h-3.5 w-3.5 text-success" />{t}</li>
       ))}
